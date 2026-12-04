@@ -17,6 +17,7 @@ cmake --build build
 run:
 ```bash
 ./build/Debug/app
+./build/Debug/app -u [filename]   # preloads users (see below)
 ```
 
 test:
@@ -24,6 +25,41 @@ test:
 ctest --test-dir build -C Debug     # for all tests
 ./build/Debug/patron_tests          # for individual tests
 ```
+
+## Loading Users from a CSV File
+
+Users can be preloaded from a CSV file using the `-u` flag.
+
+Use the default demo file:
+
+```bash
+./build/Debug/app -u
+```
+
+This loads:
+
+```text
+data/users_demo.csv
+```
+
+Use a custom CSV file instead:
+
+```bash
+./build/Debug/app -u my_users.csv
+```
+
+Each row in the CSV should contain the following fields:
+
+```text
+name, email, password, role
+```
+
+The first row is treated as a header and ignored.
+
+Valid roles are:
+
+- `patron`
+- `librarian`
 
 ## **How to View Milestone 3**
 
