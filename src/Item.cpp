@@ -27,3 +27,16 @@ bool Item::isNextHold(Patron* p){
 bool Item::matchesSearch(std::string term){
     return title.find(term) != std::string::npos;
 }
+
+bool Item::checkHold(Patron* p){
+    return std::find(holdQueue.begin(), holdQueue.end(), p) != holdQueue.end();
+}
+
+void Item::removeHold(Patron* p){
+    holdQueue.erase(std::remove(holdQueue.begin(), holdQueue.end(), p), holdQueue.end());
+}
+
+std::ostream& operator<<(std::ostream& out, const Item& item){
+    out << item.display_short_name();
+    return out;
+}
