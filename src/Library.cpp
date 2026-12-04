@@ -3,11 +3,50 @@
 #include "Patron.h"
 #include "Librarian.h"
 
+#include <fstream>
+#include <sstream>
+
 Library::Library(){
     catalog = new Catalog();
     clock = new Clock();
 }
 
+void Library::preloadUsers(const std::string& filename){
+    
+    std::ifstream file(filename);
+    if (!file.is_open()) {
+        std::cout << "Could not open " << filename << std::endl;
+        return;
+    }
+
+    std::string line;
+    std::getline(file, line); // skip header
+
+    while (std::getline(file, line)) {
+        if (line.empty()) {
+            continue;
+        }
+
+        std::stringstream ss(line);
+        std::string name, email, password, role;
+
+        std::getline(ss, name, ',');
+        std::getline(ss, email, ',');
+        std::getline(ss, password, ',');
+        std::getline(ss, role, ',');
+
+        totalUsers++;
+        if (role == "patron") {
+            users[email] = new Patron(totalUsers, name, email, password);
+        }
+        else if (role == "librarian") {
+            users[email] = new Librarian(totalUsers, name, email, password);
+        }
+        else {
+            totalUsers--; //hmm ig just skip this line in the csv if patron/librarian don't match
+        }
+    }
+}
 
 bool Library::patronExists(std::string email){
     for (auto& pair : users){
