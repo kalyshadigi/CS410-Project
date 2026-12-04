@@ -65,19 +65,32 @@ void Librarian::displayActions(Library* lib) {
             getline(std::cin >> std::ws, response);
             std::cout << std::endl;
 
-            if(!lib->catalog->isValidItemId(stoi(response))){
+            int id;
+            try {
+                id = stoi(response);
+            }
+            catch (const std::logic_error& e){
                 std::cout << "Invalid Item ID" << std::endl;
                 continue;
             }
+            
+            if(!lib->catalog->isValidItemId(id)){
+                std::cout << "Item ID not found." << std::endl;
+                continue;
+            }
 
-            Item* item = lib->catalog->getItem(stoi(response));
+            Item* item = lib->catalog->getItem(id);
             
             if (!item->hasHolds() || item->isNextHold(pat)) {
-                pat->borrowBook(stoi(response), item);
+                pat->borrowBook(id, item);
+                std::cout << "Success! This item has been checked out for you." << std::endl;
+            } else if (item->checkHold(pat)){
+                std::cout << "This item is already on hold for you." << std::endl;
             } else {
-                std::cout << "This item is currently on hold for someone else." << std::endl;
+                std::cout << "This item is currently unavailable to check out." << std::endl;
                 item->addHold(pat);
-                std::cout << "You have been added to the end of the wait list." << std::endl;
+                pat->addHold(id, item);
+                std::cout << "You have been added to the end of the hold queue." << std::endl;
             }
             
         } else if (response == "3"){ //add to catalog

@@ -10,6 +10,7 @@ class Patron : public Person {
 private:
     double accountDebt;
     std::unordered_map<int, Item*> borrowedBooks; // Id, Title
+    std::unordered_map<int, Item*> itemsOnHold; // Id, Item
 
 public:
     Patron(int personId, std::string personName, std::string personEmail, std::string personPassword);
@@ -18,6 +19,19 @@ public:
     std::vector<std::string> getBorrowedBooks() const;
     void borrowBook(int id, Item* book);
     void returnBook(int id, Item *book);
+
+    /**
+     * Adds an item to patrons holds
+     * Similarly, patron *must* be added to an item's hold queue too
+     * @param id of item
+     * @param item to add to the patron's list
+     */
+    void addHold(int id, Item* item);
+
+    /**
+     * Blocking function w UI to remove hold for patron
+     */
+    void removeHold();
 
     /**
      * Blocking function that displays the user options
