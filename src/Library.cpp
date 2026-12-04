@@ -11,6 +11,33 @@ Library::Library(){
     clock = new Clock();
 }
 
+/**
+ * CSV parser adapted from:
+ * https://mojoauth.com/dev-guides/serialize-and-deserialize-csv-with-cpp
+ *
+ * Original source accessed December 2026.
+ * May be modified for use in the CS410 Library project.
+ */
+std::vector<std::vector<std::string>> parse(const std::string& in) {
+    std::vector<std::vector<std::string>> rows;
+    std::vector<std::string> row;
+    std::string field;
+    bool inq = false;
+    for (size_t i = 0; i < in.size(); ++i) {
+        char c = in[i];
+        if (inq) {
+            if (c == '"' && i + 1 < in.size() && in[i + 1] == '"') { field += '"'; ++i; }
+            else if (c == '"') inq = false;
+            else field += c;
+        } else if (c == '"') inq = true;
+        else if (c == ',') { row.push_back(field); field.clear(); }
+        else if (c == '\n') { row.push_back(field); field.clear(); rows.push_back(row); row.clear(); }
+        else if (c != '\r') field += c;
+    }
+    if (!field.empty() || !row.empty()) { row.push_back(field); rows.push_back(row); }
+    return rows;
+}
+
 void Library::preloadUsers(const std::string& filename){
     
     std::ifstream file(filename);
@@ -19,31 +46,34 @@ void Library::preloadUsers(const std::string& filename){
         return;
     }
 
-    std::string line;
-    std::getline(file, line); // skip header
+    // grabs entire file to load into parse()
+    std::stringstream buffer;
+    buffer << file.rdbuf();
 
-    while (std::getline(file, line)) {
-        if (line.empty()) {
+    auto rows = parse(buffer.str());
+
+    // Skip header
+    for (size_t i = 1; i < rows.size(); ++i) {
+        const auto& row = rows[i];
+
+        if (row.size() != 4) {
+            std::cout << "Skipping malformed row " << i+1 << std::endl;
             continue;
         }
 
-        std::stringstream ss(line);
-        std::string name, email, password, role;
+        const std::string& name = row[0];
+        const std::string& email = row[1];
+        const std::string& password = row[2];
+        const std::string& role = row[3];
 
-        std::getline(ss, name, ',');
-        std::getline(ss, email, ',');
-        std::getline(ss, password, ',');
-        std::getline(ss, role, ',');
-
-        totalUsers++;
         if (role == "patron") {
-            users[email] = new Patron(totalUsers, name, email, password);
-        }
-        else if (role == "librarian") {
-            users[email] = new Librarian(totalUsers, name, email, password);
-        }
-        else {
-            totalUsers--; //hmm ig just skip this line in the csv if patron/librarian don't match
+            users[email] = new Patron(++totalUsers, name, email, password);
+        
+        } else if (role == "librarian") {
+            users[email] = new Librarian(++totalUsers, name, email, password);
+        
+        } else {
+            std::cout << "Skipping invalid role: " << role << std::endl;
         }
     }
 }
