@@ -52,8 +52,7 @@ void Patron::removeHold(){
     std::cout << "Enter an integer: ";
     getline(std::cin >> std::ws, response);
     std::cout << std::endl;
-    try
-    {
+    try {
         int id = stoi(response);
         if(!itemsOnHold.count(id)){
             std::cout << "Error: Item ID not found." << std::endl;
@@ -63,10 +62,8 @@ void Patron::removeHold(){
         itemsOnHold.erase(id);
         std::cout << "Success! Hold removed." << std::endl;
     }
-    catch(const std::exception& e)
-    {
-        std::cerr << e.what() << '\n';
-        std::cout << "Error: Item ID not found." << std::endl;
+    catch (const std::logic_error& e){
+        std::cout << "Error: Invalid Item ID." << std::endl;
     }
     
 }
@@ -115,12 +112,12 @@ void Patron::displayActions(Library* lib) {
             std::cout << "Availability | ID | Title" << std::endl;
             for (const auto& [id, item] : itemsOnHold){
                 if (item->isNextHold(this)){
-                    std::cout << "Available   | "; //add pickup deadline
+                    std::cout << "Available    |  "; //add pickup deadline
                 } else {
-                    std::cout << "Unavailable | "; // add wait times
+                    std::cout << "Unavailable  |  "; // add wait times
                 }
 
-                std::cout << id << " | " << item << std::endl;
+                std::cout << id << " | " << item->display_short_name() << std::endl;
             }
             std::cout << "Would you like to remove a hold? (Y/N): ";
             getline(std::cin >> std::ws, response);
