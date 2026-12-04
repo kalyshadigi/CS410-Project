@@ -3,6 +3,7 @@
 #include <iostream>
 #include <unordered_map>
 #include <string>
+#include <vector>
 
 #include <Person.h>
 #include <Catalog.h>
@@ -21,7 +22,13 @@ public:
     Clock* clock;
     
     Library();
-    // Library(std::string csvToLoad);
+
+    /**
+     * @param csv file to load user data
+     * format: id,name,email,password,role
+     * (currently not accepting commas in any field)
+     */
+    void preloadUsers(const std::string& filename);
 
     bool patronExists(std::string email);
     Patron* getPatron(std::string email);

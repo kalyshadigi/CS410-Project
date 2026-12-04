@@ -1,0 +1,10 @@
+name,email,password,role
+Alice Carter,alice@lib.com,alice,librarian
+Brian Moore,brian@lib.com,brian,librarian
+Chloe Reed,chloe@lib.com,chloe,librarian
+
+David Lee,david@lib.com,david,patron
+Emma Ross,emma@lib.com,emma,patron
+Frank Hall,frank@lib.com,frank,patron
+Grace Kim,grace@lib.com,grace,patron
+Henry Cole,henry@lib.com,henry,patron
