@@ -4,6 +4,7 @@
 #include "Book.h"
 #include "Audiobook.h"
 #include "Game.h"
+#include "Patron.h"
 
 /**
  * things to update: 
@@ -32,7 +33,21 @@ Item* Catalog::getItem(int id) {
     return items[id];
 }
 
-void Catalog::search() {
+bool Catalog::removeItem(int id){
+    if (!isValidItemId(id)) return false;
+    Patron* p = items[id]->nextHold();
+    while (p != nullptr){
+        p->removeHold(id);
+        p = items[id]->nextHold();
+    }
+
+    delete items[id];
+    items.erase(id);
+
+    return true;
+}
+
+void Catalog::search(const Patron* patron) {
     std::string input;
     std::vector<Item *> outputs;
     std::string name;
@@ -48,7 +63,7 @@ void Catalog::search() {
         return;
     }
     for(int i = 0; i < outputs.size(); i++){
-        std::cout << (i+1) << ". " << outputs[i]->display_short_name() << std::endl;
+        std::cout << (i+1) << ". " << outputs[i]->display_short_name(patron) << std::endl;
     }
 
     std::cout << "Enter an integer if you would like more information on an item: ";

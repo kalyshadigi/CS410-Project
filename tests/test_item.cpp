@@ -124,20 +124,20 @@ TEST(AudiobookTest, CreateItemReadsAllFields) {
 
 TEST(ShortNameTest, LongTitleIsCutTo15) {
     Book b = makeItem<Book>(LONG_BOOK_INPUT);
-    EXPECT_EQ(b.display_short_name(), "The Left Hand o");
-    EXPECT_EQ(b.display_short_name().size(), 15u);
+    EXPECT_EQ(b.display_short_name(), "The Left Hand o | Available");
+    EXPECT_EQ(b.display_short_name().size(), 27u); // 15u + " | Available"
 }
 
 TEST(ShortNameTest, ShortTitleIsUnchanged) {
     Book b = makeItem<Book>(BOOK_INPUT);
-    EXPECT_EQ(b.display_short_name(), "Dune");
+    EXPECT_EQ(b.display_short_name(), "Dune | Available");
 }
 
 TEST(ShortNameTest, WorksForEverySubclass) {
     Game g = makeItem<Game>(GAME_INPUT);
     Audiobook a = makeItem<Audiobook>(AUDIO_INPUT);
-    EXPECT_EQ(g.display_short_name(), "Stardew Valley");     //14 chars, unchanged
-    EXPECT_EQ(a.display_short_name(), "Project Hail Ma");    //cut to 15
+    EXPECT_EQ(g.display_short_name(), "Stardew Valley | Available");     //14 chars, unchanged
+    EXPECT_EQ(a.display_short_name(), "Project Hail Ma | Available");    //cut to 15
 }
 
 //-----------------------------

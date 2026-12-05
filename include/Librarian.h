@@ -7,14 +7,13 @@ class Librarian : public Person {
 public:
     Librarian(int personId, std::string personName, std::string personEmail, std::string personPassword);
     
-    void checkoutBook();
-    void returnBook();
-
-    void addBook();
-    void removeBook();
-
-    void addToHoldList();
-    void removeFromHoldList();
+    /**
+     * Blocking function that displays UI and implements logic
+     * for librarian to check out book for patron
+     * @param lib the library object associated with this librarian
+     */
+    void checkoutBook(Library* lib);
+    
 
     /**
      * Blocking function that displays the user options
