@@ -44,6 +44,13 @@ public:
      */
     void removeItem();
 
+    /**
+     * Removes item from catalog via id, including removing item from
+     * all patrons' list of holds (might need updating w copies)
+     * @returns true if successful, else false
+     */
+    bool removeItem(int id);
+
     
 };
 

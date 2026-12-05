@@ -11,6 +11,7 @@ private:
     double accountDebt;
     std::unordered_map<int, Item*> borrowedBooks; // Id, Title
     std::unordered_map<int, Item*> itemsOnHold; // Id, Item
+    static const int LOST_ITEM_FINE = 75;
 
 public:
     Patron(int personId, std::string personName, std::string personEmail, std::string personPassword);
@@ -19,6 +20,12 @@ public:
     std::vector<std::string> getBorrowedBooks() const;
     void borrowBook(int id, Item* book);
     void returnBook(int id, Item *book);
+
+    /**
+     * Removes item from list of holds
+     * @returns false if item not found
+     */
+    bool removeHold(int id);
 
     /**
      * Adds an item to patrons holds

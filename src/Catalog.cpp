@@ -4,6 +4,7 @@
 #include "Book.h"
 #include "Audiobook.h"
 #include "Game.h"
+#include "Patron.h"
 
 /**
  * things to update: 
@@ -30,6 +31,20 @@ bool Catalog::isValidItemId(int id) {
 
 Item* Catalog::getItem(int id) {
     return items[id];
+}
+
+bool Catalog::removeItem(int id){
+    if (!isValidItemId(id)) return false;
+    Patron* p = items[id]->nextHold();
+    while (p != nullptr){
+        p->removeHold(id);
+        p = items[id]->nextHold();
+    }
+
+    delete items[id];
+    items.erase(id);
+
+    return true;
 }
 
 void Catalog::search() {
