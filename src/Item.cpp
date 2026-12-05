@@ -13,8 +13,22 @@ Patron* Item::nextHold() {
 
 bool Item::hasHolds() const { return !holdQueue.empty(); }
 
-std::string Item::display_short_name() const{
-    return title.substr(0,15);
+std::string Item::display_short_name(const Patron* patron) const{
+    std::string availability;
+    if (holdQueue.empty()){
+        availability = "Available";
+
+    } else if (patron != nullptr && patron->isBorrowed(this)){
+            availability = "Borrowed";
+
+    } else if (checkHold(patron)){
+            availability = "On Hold";
+            
+    }else {
+        availability = "Has Waitlist"; // add wait time here!
+    }
+    
+    return title.substr(0,15) + " | " + availability;
 }
 
 bool Item::isNextHold(Patron* p){
@@ -29,7 +43,7 @@ bool Item::matchesSearch(std::string term){
     return title.find(term) != std::string::npos;
 }
 
-bool Item::checkHold(Patron* p){
+bool Item::checkHold(const Patron* p) const{
     return std::find(holdQueue.begin(), holdQueue.end(), p) != holdQueue.end();
 }
 

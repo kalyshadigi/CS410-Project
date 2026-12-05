@@ -32,7 +32,7 @@ public:
     /**
      * Blocking function, allowing user to search catalog
      */
-    void search();
+    void search(const Patron* patron = nullptr);
 
     /**
      * Blocking function, allowing user to add item to catalog
@@ -43,6 +43,13 @@ public:
      * Blocking function, allowing user to remove item to catalog
      */
     void removeItem();
+
+    /**
+     * Removes item from catalog via id, including removing item from
+     * all patrons' list of holds (might need updating w copies)
+     * @returns true if successful, else false
+     */
+    bool removeItem(int id);
 
     
 };

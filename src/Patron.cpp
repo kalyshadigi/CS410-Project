@@ -24,7 +24,7 @@ double Patron::payAccountDebt(double amount) {
 std::vector<std::string> Patron::getBorrowedBooks() const {
     std::vector<std::string> books;
     for (const auto& pair : borrowedBooks) {
-        books.push_back(std::to_string(pair.first) + ". " + pair.second->display_short_name());
+        books.push_back(std::to_string(pair.first) + ". " + pair.second->display_short_name(this));
     }
     return books;
 }
@@ -46,6 +46,19 @@ void Patron::returnBook(int id, Item* book) {
 
 void Patron::addHold(int id, Item* item){
     itemsOnHold[id] = item;
+}
+
+bool Patron::removeHold(int id){
+    return itemsOnHold.erase(id);
+}
+
+bool Patron::isBorrowed(const Item* item) const{
+    for (const auto& pair : borrowedBooks){
+        if (pair.second == item){
+            return true;
+        }
+    }
+    return false;
 }
 
 void Patron::removeHold(){
@@ -82,8 +95,9 @@ void Patron::displayActions(Library* lib) {
         std::cout << "2) View Borrowed Items" << std::endl;
         std::cout << "3) View Items on Hold" << std::endl;
         std::cout << "4) Return Item" << std::endl;
-        std::cout << "5) Search Catalog" << std::endl;
-        std::cout << "6) SIGN OUT" << std::endl;
+        std::cout << "5) Report Lost Item" << std::endl;
+        std::cout << "6) Search Catalog" << std::endl;
+        std::cout << "7) SIGN OUT" << std::endl;
         std::cout << "==================================" << std::endl;
         std::cout << "Enter an integer: ";
         getline(std::cin >> std::ws, response);
@@ -118,7 +132,7 @@ void Patron::displayActions(Library* lib) {
                     std::cout << "Unavailable  |  "; // add wait times
                 }
 
-                std::cout << id << " | " << item->display_short_name() << std::endl;
+                std::cout << id << " | " << item->display_short_name(this) << std::endl;
             }
             std::cout << "Would you like to remove a hold? (Y/N): ";
             getline(std::cin >> std::ws, response);
@@ -140,10 +154,33 @@ void Patron::displayActions(Library* lib) {
             }
             returnBook(stoi(response), lib->catalog->getItem(stoi(response)));
         
-        }else if (response == "5"){ //search items
-            lib->catalog->search();
+        }else if (response == "5"){ //report item as lost
+            std::cout << "======== REPORT LOST ITEM ========" << std::endl;
+            std::cout << "Enter Item ID of lost item: ";
+            getline(std::cin, response);
+            std::cout << std::endl;
 
-        }else if (response == "6"){ //sign out
+            try {
+                int id = stoi(response);
+                if (!borrowedBooks.count(id)){
+                    std::cout << "Error: Item ID not found." << std::endl;
+                    continue;;
+                }
+                borrowedBooks.erase(id);
+                lib->catalog->removeItem(id);
+                accountDebt += LOST_ITEM_FINE;
+
+                std::cout << "Success! Item reported as lost." << std::endl;
+                std::cout << "A fine has been posted to your account." << std::endl;
+            }
+            catch (const std::logic_error& e){
+                std::cout << "Error: Invalid Item ID." << std::endl;
+            }
+        
+        }else if (response == "6"){ //search items
+            lib->catalog->search(this);
+
+        }else if (response == "7"){ //sign out
             inLoop = false;
         }
     }
