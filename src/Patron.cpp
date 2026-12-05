@@ -30,7 +30,8 @@ std::vector<std::string> Patron::getBorrowedBooks() const {
 }
 
 void Patron::borrowBook(int id, Item* book) {
-    borrowedBooks[id] = book; // Placeholder title
+    borrowedBooks[id] = book;
+    itemsOnHold.erase(id);
 }
 
 void Patron::returnBook(int id, Item* book) {
