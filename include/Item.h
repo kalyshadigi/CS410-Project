@@ -16,6 +16,8 @@ public:
     virtual ~Item() = default;
 
     void addHold(Patron* p);
+    void removeHold(Patron* p);
+    bool checkHold(Patron* p);
     Patron* nextHold();
     bool hasHolds() const;
 
