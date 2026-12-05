@@ -22,6 +22,16 @@ public:
     void returnBook(int id, Item *book);
 
     /**
+     * @returns true if item is borrowed by patron
+     */
+    bool isBorrowed(const Item* item) const;
+
+    /**
+     * @returns true if item is on hold by patron
+     */
+    bool isOnHold(const Item* item) const;
+
+    /**
      * Removes item from list of holds
      * @returns false if item not found
      */

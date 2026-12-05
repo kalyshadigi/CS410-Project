@@ -47,7 +47,7 @@ bool Catalog::removeItem(int id){
     return true;
 }
 
-void Catalog::search() {
+void Catalog::search(const Patron* patron) {
     std::string input;
     std::vector<Item *> outputs;
     std::string name;
@@ -63,7 +63,7 @@ void Catalog::search() {
         return;
     }
     for(int i = 0; i < outputs.size(); i++){
-        std::cout << (i+1) << ". " << outputs[i]->display_short_name() << std::endl;
+        std::cout << (i+1) << ". " << outputs[i]->display_short_name(patron) << std::endl;
     }
 
     std::cout << "Enter an integer if you would like more information on an item: ";

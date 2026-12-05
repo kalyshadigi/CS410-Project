@@ -32,7 +32,7 @@ public:
     /**
      * Blocking function, allowing user to search catalog
      */
-    void search();
+    void search(const Patron* patron = nullptr);
 
     /**
      * Blocking function, allowing user to add item to catalog

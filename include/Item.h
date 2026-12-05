@@ -17,13 +17,13 @@ public:
 
     void addHold(Patron* p);
     void removeHold(Patron* p);
-    bool checkHold(Patron* p);
+    bool checkHold(const Patron* p) const;
     Patron* nextHold();
     bool hasHolds() const;
 
     virtual void create_item() = 0;
     virtual std::string display_item() const = 0;
-    virtual std::string display_short_name() const;
+    virtual std::string display_short_name(const Patron* patron = nullptr) const;
 
     /**
      * returns true if patron is next in queue for hold

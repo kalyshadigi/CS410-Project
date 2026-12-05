@@ -24,7 +24,7 @@ double Patron::payAccountDebt(double amount) {
 std::vector<std::string> Patron::getBorrowedBooks() const {
     std::vector<std::string> books;
     for (const auto& pair : borrowedBooks) {
-        books.push_back(std::to_string(pair.first) + ". " + pair.second->display_short_name());
+        books.push_back(std::to_string(pair.first) + ". " + pair.second->display_short_name(this));
     }
     return books;
 }
@@ -50,6 +50,15 @@ void Patron::addHold(int id, Item* item){
 
 bool Patron::removeHold(int id){
     return itemsOnHold.erase(id);
+}
+
+bool Patron::isBorrowed(const Item* item) const{
+    for (const auto& pair : borrowedBooks){
+        if (pair.second == item){
+            return true;
+        }
+    }
+    return false;
 }
 
 void Patron::removeHold(){
@@ -123,7 +132,7 @@ void Patron::displayActions(Library* lib) {
                     std::cout << "Unavailable  |  "; // add wait times
                 }
 
-                std::cout << id << " | " << item->display_short_name() << std::endl;
+                std::cout << id << " | " << item->display_short_name(this) << std::endl;
             }
             std::cout << "Would you like to remove a hold? (Y/N): ";
             getline(std::cin >> std::ws, response);
@@ -169,7 +178,7 @@ void Patron::displayActions(Library* lib) {
             }
         
         }else if (response == "6"){ //search items
-            lib->catalog->search();
+            lib->catalog->search(this);
 
         }else if (response == "7"){ //sign out
             inLoop = false;
