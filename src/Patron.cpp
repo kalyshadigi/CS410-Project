@@ -29,6 +29,10 @@ std::vector<std::string> Patron::getBorrowedBooks() const {
     return books;
 }
 
+void Patron::removeBorrowedItem(int id) {
+    borrowedBooks.erase(id);
+}
+
 void Patron::borrowBook(int id, Item* book) {
     borrowedBooks[id] = book; // Placeholder title
 }

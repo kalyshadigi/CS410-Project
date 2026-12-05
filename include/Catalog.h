@@ -44,7 +44,10 @@ public:
      */
     void removeItem();
 
+    void addItemToCatalog(Item* item, const std::string& explicitId = "");
     
+    void loadAllCatalogCsvs(const std::string& baseDir = "Items");
+
 };
 
 #endif

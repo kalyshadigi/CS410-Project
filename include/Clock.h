@@ -25,6 +25,11 @@ public:
     bool isDay(int num);
     bool isPast(int num);
 
+    //fines and due dates
+    int calculateDueDay(int borrowedDays) const;
+    int daysOverdue(int dueDate) const;
+    double calculateFine(int dueDate, double dailyRate) const;
+
     // Member functions
     void customerCheckingOut(Patron* currentPatron, Catalog* item);
     void clockStatus();

@@ -22,7 +22,20 @@ bool Clock::isDay(int num){
 bool Clock::isPast(int num){
     return counter > num;
 }
+int Clock::calculateDueDay(int borrowedDays) const {
+    return counter + borrowedDays;
+}
 
+int Clock::daysOverdue(int dueDate) const {
+    if (!isPast(dueDate)) {
+        return 0;
+    }
+    return counter - dueDate;
+}
+
+double Clock::calculateFine(int dueDate, double dailyRate) const {
+    return daysOverdue(dueDate) * dailyRate;
+}
 // void Clock::customerCheckingOut(Patron* currentPatron, Catalog* item){
 //     customer = currentPatron;
 //     customerItem = item;
