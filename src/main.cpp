@@ -8,11 +8,29 @@ enum State {
     MENU, EXIT
 };
 
-int main() {
+int main(int argc, char* argv[]) {
+
+    Library* library = new Library();
+
+    for (int i = 1; i < argc; ++i) {
+        std::string arg = argv[i];
+
+        if (arg == "-u") {
+            std::string filename = "data/users_demo.csv";
+
+            // If the next argument exists and isn't another flag,
+            // use it as the filename.
+            if (i + 1 < argc && argv[i + 1][0] != '-') {
+                filename = argv[++i];
+            }
+
+            std::cout << "Preloading users from " << filename << '\n';
+            library->preloadUsers(filename);
+        }
+    }
+
     State state = MENU;
     string choice;
-    Library* library = new Library();
-    
     while(state != EXIT){
         // cout << "=================================" << endl;
         cout << endl;
