@@ -130,10 +130,10 @@ void Item::refreshEligibility(int today){
                 pickupDeadlines[p] = today + ids::HOLD_PICKUP_DAYS;
                 std::cout << "[Notice] " << p->getUserName() << ": "<< title
                             <<" is ready, pick up by day " << pickupDeadlines[p] << std::endl;
-            }else{
-                pickupDeadlines.erase(p);
             }
-        }
+        }else{
+            pickupDeadlines.erase(p);
+            }
     }
 }
 
@@ -180,7 +180,7 @@ int Item::estimateWait(int position, int today) const{
 
 std::string Item::availabilityText(int today) const{
     int avail = countAvailable();
-    std::string text = std::to_string(avail) + " of " + std::to_string(copies.size()) + " availale";
+    std::string text = std::to_string(avail) + " of " + std::to_string(copies.size()) + " available";
     if(!holdQueue.empty()){
         text += ", " + std::to_string(holdQueue.size()) + " waiting";
     }

@@ -85,8 +85,10 @@ Catalog::RemoveResult Catalog::removeCopy(const std::string& copyIdText, int tod
     item->eraseCopy(parsed->copy);
     if(item->copyCount() > 0){
         item->refreshEligibility(today);
-        return RemoveResult::TitleRemoved;
+        return RemoveResult::Removed;
     }
+    removeTitle(parsed->base);
+    return RemoveResult::TitleRemoved;
 }
 
 void Catalog::checkout(Patron* patron, int id, int today){
@@ -177,6 +179,7 @@ void Catalog::search(const Patron* patron, int today) {
     }
     for(int i = 0; i < outputs.size(); i++){
         std::cout << (i+1) << ". [" << outputs[i]->getId()<<"] "<<outputs[i]->display_short_name(patron)<<" ("<<outputs[i]->availabilityText(today)<<")"<<std::endl;
+    }
     std::cout << "Enter an integer if you would like more information on an item: ";
     std::getline(std::cin, input);
     std::cout << std::endl;
@@ -189,7 +192,7 @@ void Catalog::search(const Patron* patron, int today) {
 
     // else just exits
 }
-}
+
 
 void Catalog::addItem(int today) {
     std::string response;
