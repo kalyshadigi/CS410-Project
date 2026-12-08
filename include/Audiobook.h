@@ -11,6 +11,7 @@ private:
 
 
 public:
+    int idPrefix() const override {return 2;}
     void create_item() override;
     std::string display_item() const override;
 };

@@ -6,6 +6,8 @@ void Game::create_item() {
     std::getline(std::cin, title);
     std::cout << "Rating: ";
     std::getline(std::cin, rating);
+    std::cout << "Platform (PC, PS4, PS5, Xbox One, Xbox Series, Switch, Switch 2): ";
+    std::getline(std::cin, platform);
     //std::cin.ignore();
 }
 

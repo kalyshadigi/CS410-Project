@@ -1,5 +1,4 @@
 #include "Patron.h"
-#include "Clock.h"
 #include <string>
 #include <vector>
 #include <unordered_map>
@@ -25,28 +24,21 @@ double Patron::payAccountDebt(double amount) {
 std::vector<std::string> Patron::getBorrowedBooks() const {
     std::vector<std::string> books;
     for (const auto& pair : borrowedBooks) {
-        books.push_back(std::to_string(pair.first) + ". " + pair.second->display_short_name(this));
+        books.push_back(pair.first + ". " + pair.second->display_short_name(this));
     }
     return books;
 }
 
-void Patron::removeBorrowedItem(int id) {
-    borrowedBooks.erase(id);
+void Patron::borrowBook(const std::string& copyId, Item* book){
+    borrowedBooks[copyId] = book;
 }
 
-void Patron::borrowBook(int id, Item* book) {
-    borrowedBooks[id] = book;
-    itemsOnHold.erase(id);
+void Patron::removeBorrowedItem(const std::string& copyId){
+    borrowedBooks.erase(copyId);
 }
 
-void Patron::returnBook(int id, Item* book) {
-    // if (getAccountDebt() > 0) {
-    //     throw std::runtime_error("Please pay your account debt before returning books.");
-    // }
-    borrowedBooks.erase(id);
-    if(book->isNextHold(this)){
-        book->nextHold();
-    }
+bool Patron::hasBorrowed(const std::string& copyId) const{
+    return borrowedBooks.count(copyId) > 0;
 }
 
 void Patron::addHold(int id, Item* item){
@@ -66,7 +58,7 @@ bool Patron::isBorrowed(const Item* item) const{
     return false;
 }
 
-void Patron::removeHold(){
+void Patron::removeHold(Library* lib){
     std::string response;
     std::cout << "Enter an integer: ";
     getline(std::cin >> std::ws, response);
@@ -78,6 +70,7 @@ void Patron::removeHold(){
             return;
         }
         itemsOnHold[id]->removeHold(this);
+        itemsOnHold[id]->refreshEligibility(lib->clock->getDay());
         itemsOnHold.erase(id);
         std::cout << "Success! Hold removed." << std::endl;
     }
@@ -131,10 +124,14 @@ void Patron::displayActions(Library* lib) {
             std::cout << "========= ITEMS ON HOLD ==========" << std::endl;
             std::cout << "Availability | ID | Title" << std::endl;
             for (const auto& [id, item] : itemsOnHold){
-                if (item->isNextHold(this)){
-                    std::cout << "Available    |  "; //add pickup deadline
+                if (item->isEligible(this)){
+                    std::cout << "Available    |  pick up by day "<<item->pickupDeadlineFor(this) << " | "; //add pickup deadline
                 } else {
-                    std::cout << "Unavailable  |  "; // add wait times
+                    int pos = item->queuePosition(this);
+                    int wait = item->estimateWait(pos, lib->clock->getDay());
+                    std::cout << "Unavailable | #" << pos+1 << " in line";
+                    if(wait >= 0) std::cout << ", about " << wait << "days";
+                    std::cout << " | ";
                 }
 
                 std::cout << id << " | " << item->display_short_name(this) << std::endl;
@@ -144,46 +141,35 @@ void Patron::displayActions(Library* lib) {
             std::cout << std::endl;
 
             if(response == "Y" || response == "y" || response == "yes" || response == "YES"){
-                removeHold();
+                removeHold(lib);
             }
             
         }else if (response == "4"){ //return an item
             std::cout << "=========== ITEM RETURN ==========" << std::endl;
-            std::cout << "Enter Item ID to return: ";
+            std::cout << "Enter copy ID to return: ";
             getline(std::cin, response);
             std::cout << std::endl;
 
-            if (!lib->catalog->isValidItemId(response)){
-                std::cout << "Invalid Item ID" << std::endl;
-                continue;
-            }
-            returnBook(std::stoi(response), lib->catalog->getItem(response));
+            lib->catalog->returnCopy(this, response, lib->clock->getDay());
         
         }else if (response == "5"){ //report item as lost
             std::cout << "======== REPORT LOST ITEM ========" << std::endl;
-            std::cout << "Enter Item ID of lost item: ";
+            std::cout << "Enter copy ID of lost item: ";
             getline(std::cin, response);
             std::cout << std::endl;
 
-            try {
-                int id = stoi(response);
-                if (!borrowedBooks.count(id)){
-                    std::cout << "Error: Item ID not found." << std::endl;
-                    continue;;
-                }
-                borrowedBooks.erase(id);
-                lib->catalog->removeItem(id);
-                accountDebt += LOST_ITEM_FINE;
+            if(!borrowedBooks.count(response)){
+                std::cout << "Error: Item ID not found" << std::endl;
+                continue;
+            }
+            lib->catalog->removeCopy(response, lib->clock->getDay(), true);
+            accountDebt += LOST_ITEM_FINE;
 
-                std::cout << "Success! Item reported as lost." << std::endl;
-                std::cout << "A fine has been posted to your account." << std::endl;
-            }
-            catch (const std::logic_error& e){
-                std::cout << "Error: Invalid Item ID." << std::endl;
-            }
+            std::cout << "Success! Item Reported Lost." <<std::endl;
+            std::cout << "A fine has been posted to your account."<<std::endl;
         
         }else if (response == "6"){ //search items
-            lib->catalog->search(this);
+            lib->catalog->search(this, lib->clock->getDay());
 
         }else if (response == "7"){ //sign out
             inLoop = false;

@@ -9,5 +9,7 @@
 >- why the team made that decision; and
 >- how the result was verified.
 >  
->Students should not assume that submitting a transcript of AI prompts is a substitute for engineering
-reasoning
+>Students should not assume that submitting a transcript of AI prompts is a substitute for engineering reasoning
+
+12/5/26 - While attempting to sort out multiple copies of items, AI was utilized to find sources, and for error checking on compile time errors. AI recommended minimal changes outside of pointing out various spelling and syntax errors. Recommendations were accepted and tested through rigorous manual testing. 
+AI was further used to assist in finalizing new copies and ID tests, where it suggested edge cases to test along with minor syntax changes. Recommendations were accepted and brought into the tests where they were then run. 

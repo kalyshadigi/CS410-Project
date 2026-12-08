@@ -9,7 +9,7 @@
 class Patron : public Person {
 private:
     double accountDebt;
-    std::unordered_map<int, Item*> borrowedBooks; // Id, Title
+    std::unordered_map<std::string, Item*> borrowedBooks; // Id, Title
     std::unordered_map<int, Item*> itemsOnHold; // Id, Item
     static const int LOST_ITEM_FINE = 75;
 
@@ -18,9 +18,9 @@ public:
     double getAccountDebt();
     double payAccountDebt(double amount);
     std::vector<std::string> getBorrowedBooks() const;
-    void borrowBook(int id, Item* book);
-    void removeBorrowedItem(int id);
-    void returnBook(int id, Item *book);
+    void borrowBook(const std::string& copyId, Item* book);
+    void removeBorrowedItem(const std::string& copyId);
+    bool hasBorrowed(const std::string& copyId) const;
 
     /**
      * @returns true if item is borrowed by patron
@@ -49,7 +49,7 @@ public:
     /**
      * Blocking function w UI to remove hold for patron
      */
-    void removeHold();
+    void removeHold(Library* lib);
 
     /**
      * Blocking function that displays the user options

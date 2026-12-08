@@ -6,13 +6,10 @@
 #include <vector>
 #include <string>
 
-class Patron;
-
 class Catalog {
 private:
-    std::unordered_map<std::string, Item*> items;
-    std::vector<Patron*> patrons;
-    int nextIndex = 1;
+    std::unordered_map<int, Item*> items;
+    int nextIdFor(int prefix) const;
 
     /**
      * @returns a list of possible Items that match search term
@@ -25,39 +22,48 @@ private:
     /**
      * Displays the entire catalog, including IDs and titles
      */
-    void displayEverything();
+    void displayEverything(int today = 0);
 
 public:
+    enum class RemoveResult { Removed, TitleRemoved, InvalidId, NoSuchCopy, CheckedOut, NeedsConfirm};
+
     Catalog() = default;
-
-    void setPatrons(const std::vector<Patron*>& patronList);
-    void addPatron(Patron* patron);
-
-
-    bool isValidItemId(const std::string& id);
-    Item* getItem(const std::string& id);
+    bool isValidItemId(int id);
+    Item* getItem(int id);
 
     /**
      * Blocking function, allowing user to search catalog
      */
-    void search(const Patron* patron = nullptr);
+    void search(const Patron* patron = nullptr, int today = 0);
 
     /**
      * Blocking function, allowing user to add item to catalog
      */
-    void addItem();
+    void addItem(int today = 0);
 
     /**
      * Blocking function, allowing user to remove item to catalog
      */
-    void removeItem(int id);
+    void removeItem(int today = 0);
 
-    void addItemToCatalog(Item* item, const std::string& explicitId = "");
-    void displayEverything() const;
+    /**
+     * Removes item from catalog via id, including removing item from
+     * all patrons' list of holds (might need updating w copies)
+     * @returns true if successful, else false
+     */
+    bool removeTitle(int id);
 
-    void loadFromCsv(const std::string& filepatj, const std::string& itemType);
-    void loadAllCatalogCsvs(const std::string& baseDir = "Items");
+    int addItemToCatalog(Item* item);
 
+    int addCopy(int id, int today);
+
+    RemoveResult removeCopy(const std::string& copyIdText, int today, bool force = false);
+
+    void checkout(Patron* patron, int id, int today);
+    void placeHold(Patron* patron, Item* item, int today);
+    bool returnCopy(Patron* patron, const std::string& copyIdText, int today);
+
+    
 };
 
 #endif
