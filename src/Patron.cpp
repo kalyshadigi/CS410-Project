@@ -1,4 +1,5 @@
 #include "Patron.h"
+#include "Clock.h"
 #include <string>
 #include <vector>
 #include <unordered_map>

@@ -16,6 +16,7 @@ private:
     Patron* customer;
     Catalog* customerItem;
     std::chrono::system_clock::time_point checkedoutTime;
+    int currentDay;
 
 public:
     Clock();

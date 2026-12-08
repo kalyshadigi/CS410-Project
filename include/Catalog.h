@@ -1,15 +1,16 @@
 #ifndef CATALOG_H
 #define CATALOG_H
 
-#include "Patron.h"
 #include "Item.h"
 #include <unordered_map>
 #include <vector>
 #include <string>
 
+class Patron;
+
 class Catalog {
 private:
-    std::unordered_map<std:string, Item*> items;
+    std::unordered_map<std::string, Item*> items;
     std::vector<Patron*> patrons;
     int nextIndex = 1;
 

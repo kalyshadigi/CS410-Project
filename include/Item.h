@@ -13,7 +13,7 @@ protected:
     struct HoldEntry{
         Patron* patron = nullptr;
         int pickupDueDate = -1;
-    }
+    };
 public:
     Item() = default;
     virtual ~Item() = default;

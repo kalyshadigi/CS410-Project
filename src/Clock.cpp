@@ -19,7 +19,7 @@ bool Clock::isDay(int num){
     return counter == num;
 }
 
-bool Clock::isPast(int num) const;{
+bool Clock::isPast(int num) const{
     return counter > num;
 }
 int Clock::calculateDueDay(int borrowedDays) const {
