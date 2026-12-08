@@ -5,7 +5,7 @@
 
 
 void Item::addHold(Patron* p, int pickupDueDay) {
-    if(p =! nullptr){
+    if(p != nullptr){
     holdQueue.push_back(HoldEntry{p, pickupDueDay});
     }
 }

@@ -17,6 +17,9 @@
  * - figure out how to handle multiple copies
  * - make sure no patron has item before its removed(/alter their account to reflect change)
  */
+Book* book = new Book();
+Game* game = new Game();
+Audiobook* audiobook = new Audiobook();
 
  std::string trim(const std::string& s) {
     size_t start = 0;
@@ -76,12 +79,12 @@ bool Catalog::isValidItemId(const std::string& id) {
     return items.count(id);
 }
 
-Item* Catalog::getItem(const std::sting& id) {
+Item* Catalog::getItem(const std::string& id) {
     auto it = items.find(id);
     return (it != items.end()) ? it->second : nullpts;
 }
 
-bool Catalog::removeItem(int id){
+void Catalog::removeItem(int id){
     if (!isValidItemId(id)) return false;
     Patron* p = items[id]->nextHold();
     while (p != nullptr){
@@ -119,7 +122,7 @@ void Catalog::search(const Patron* patron) {
     std::cout << std::endl;
 
     //given that searchForItem only returns top 3 (temp)
-    if (selection >- 1 && selection <= static_cast<int>(outputs.size())){ 
+    if (selection >= 1 && selection <= static_cast<int>(outputs.size())){ 
         if (stoi(input) <= outputs.size())
             std::cout << outputs[stoi(input)-1]->display_item() << std::endl;
     }
@@ -180,7 +183,7 @@ void Catalog::removeItem() {
     for (Patron* patron : patrons) {
         if (patron != nullptr) {
             patron->removeBorrowedItem(itemId);
-            patron->removeHoldItem(itemId);
+            patron->removeHold(itemId);
         }
     }
     it->second->clearHolds();

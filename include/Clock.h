@@ -24,7 +24,7 @@ public:
     int getDay();
     void increment(int num);
     bool isDay(int num);
-    bool isPast(int num);
+    bool isPast(int num) const;
 
     //fines and due dates
     int calculateDueDay(int borrowedDays) const;

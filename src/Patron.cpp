@@ -153,11 +153,11 @@ void Patron::displayActions(Library* lib) {
             getline(std::cin, response);
             std::cout << std::endl;
 
-            if (!lib->catalog->isValidItemId(stoi(response))){
+            if (!lib->catalog->isValidItemId(response)){
                 std::cout << "Invalid Item ID" << std::endl;
                 continue;
             }
-            returnBook(stoi(response), lib->catalog->getItem(stoi(response)));
+            returnBook(response), lib->catalog->getItem(response);
         
         }else if (response == "5"){ //report item as lost
             std::cout << "======== REPORT LOST ITEM ========" << std::endl;

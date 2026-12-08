@@ -30,6 +30,8 @@ void Librarian::checkoutBook(Library* lib) {
         return;
     }
     
+    std::string id;
+    std::cin >> id;
     if(!lib->catalog->isValidItemId(id)){
         std::cout << "Item ID not found." << std::endl;
         return;

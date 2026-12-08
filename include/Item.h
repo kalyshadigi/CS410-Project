@@ -9,7 +9,7 @@ class Patron;
 class Item {
 protected:
     std::string title;
-    std::deque<Patron*> holdQueue;
+    std::deque<HoldEntry> holdQueue;
     struct HoldEntry{
         Patron* patron = nullptr;
         int pickupDueDate = -1;
@@ -17,7 +17,6 @@ protected:
 public:
     Item() = default;
     virtual ~Item() = default;
-    std::deque<HoldEntry> holdQueue;
     void addHold(Patron* p, int pickupDueDay = -1);
     void expireHolds(int currentDay);
     void removeHold(Patron* p);

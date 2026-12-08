@@ -50,7 +50,7 @@ public:
     /**
      * Blocking function, allowing user to remove item to catalog
      */
-    void removeItem();
+    void removeItem(int id);
 
     void addItemToCatalog(Item* item, const std::string& explicitId = "");
     void displayEverything() const;
