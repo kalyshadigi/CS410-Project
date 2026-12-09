@@ -2,16 +2,36 @@
 #include "Patron.h"
 #include <algorithm>
 
-void Item::addHold(Patron* p) {holdQueue.push_back(p); }
 
-Patron* Item::nextHold() {
+
+void Item::addHold(Patron* p, int pickupDueDay) {
+    if(p != nullptr){
+    holdQueue.push_back(HoldEntry{p, pickupDueDay});
+    }
+}
+void Item::expireHolds(int currentDay) {
+    if (currentDay < 0) return;
+    while (!holdQueue.empty()) {
+        if (holdQueue.front().patron == nullptr ||
+            (holdQueue.front().pickupDueDate >= 0 && currentDay > holdQueue.front().pickupDueDate)) {
+            holdQueue.pop_front();
+        } else {
+            break;
+        }
+    }
+}
+Patron* Item::nextHold(int currentDay) {
+    expireHolds(currentDay);
     if(holdQueue.empty()) return nullptr;
-    Patron* p = holdQueue.front();
+    Patron* p = holdQueue.front().patron;
     holdQueue.pop_front();
     return p;
 }
 
-bool Item::hasHolds() const { return !holdQueue.empty(); }
+bool Item::hasHolds(int currentDay){
+    expireHolds(currentDay); 
+    return !holdQueue.empty(); 
+}
 
 std::string Item::display_short_name(const Patron* patron) const{
     std::string availability;
@@ -31,9 +51,14 @@ std::string Item::display_short_name(const Patron* patron) const{
     return title.substr(0,15) + " | " + availability;
 }
 
-bool Item::isNextHold(Patron* p){
+void Item::clearHolds() {     
+    holdQueue.clear();
+}
+
+bool Item::isNextHold(Patron* p, int currentDay){
+    expireHolds(currentDay);
     if(holdQueue.empty()) return false;
-    if(p->getEmail() == holdQueue.front()->getEmail()){
+    if(p->getEmail() == holdQueue.front().patron->getEmail()){
         return true;
     }
     return false;
@@ -44,11 +69,12 @@ bool Item::matchesSearch(std::string term){
 }
 
 bool Item::checkHold(const Patron* p) const{
-    return std::find(holdQueue.begin(), holdQueue.end(), p) != holdQueue.end();
+    return std::any_of(holdQueue.begin(), holdQueue.end(), [p](const HoldEntry& entry) {return entry.patron == p;});
 }
 
 void Item::removeHold(Patron* p){
-    holdQueue.erase(std::remove(holdQueue.begin(), holdQueue.end(), p), holdQueue.end());
+    holdQueue.erase(std::remove_if(holdQueue.begin(), holdQueue.end(), [p](const HoldEntry& entry) { return entry.patron == p;}),
+    holdQueue.end());
 }
 
 std::ostream& operator<<(std::ostream& out, const Item& item){

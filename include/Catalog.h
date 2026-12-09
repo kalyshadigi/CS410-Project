@@ -6,9 +6,12 @@
 #include <vector>
 #include <string>
 
+class Patron;
+
 class Catalog {
 private:
-    std::unordered_map<int, Item*> items;
+    std::unordered_map<std::string, Item*> items;
+    std::vector<Patron*> patrons;
     int nextIndex = 1;
 
     /**
@@ -26,8 +29,13 @@ private:
 
 public:
     Catalog() = default;
-    bool isValidItemId(int id);
-    Item* getItem(int id);
+
+    void setPatrons(const std::vector<Patron*>& patronList);
+    void addPatron(Patron* patron);
+
+
+    bool isValidItemId(const std::string& id);
+    Item* getItem(const std::string& id);
 
     /**
      * Blocking function, allowing user to search catalog
@@ -42,16 +50,14 @@ public:
     /**
      * Blocking function, allowing user to remove item to catalog
      */
-    void removeItem();
+    void removeItem(int id);
 
-    /**
-     * Removes item from catalog via id, including removing item from
-     * all patrons' list of holds (might need updating w copies)
-     * @returns true if successful, else false
-     */
-    bool removeItem(int id);
+    void addItemToCatalog(Item* item, const std::string& explicitId = "");
+    void displayEverything() const;
 
-    
+    void loadFromCsv(const std::string& filepatj, const std::string& itemType);
+    void loadAllCatalogCsvs(const std::string& baseDir = "Items");
+
 };
 
 #endif

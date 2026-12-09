@@ -16,6 +16,7 @@ private:
     Patron* customer;
     Catalog* customerItem;
     std::chrono::system_clock::time_point checkedoutTime;
+    int currentDay;
 
 public:
     Clock();
@@ -23,7 +24,13 @@ public:
     int getDay();
     void increment(int num);
     bool isDay(int num);
-    bool isPast(int num);
+    bool isPast(int num) const;
+
+    //fines and due dates
+    int calculateDueDay(int borrowedDays) const;
+    int calculateHoldPickupDueDate(int holdWindowDays) const;
+    int daysOverdue(int dueDate) const;
+    double calculateFine(int dueDate, double dailyRate) const;
 
     // Member functions
     void customerCheckingOut(Patron* currentPatron, Catalog* item);

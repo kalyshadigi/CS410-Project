@@ -1,4 +1,5 @@
 #include "Patron.h"
+#include "Clock.h"
 #include <string>
 #include <vector>
 #include <unordered_map>
@@ -27,6 +28,10 @@ std::vector<std::string> Patron::getBorrowedBooks() const {
         books.push_back(std::to_string(pair.first) + ". " + pair.second->display_short_name(this));
     }
     return books;
+}
+
+void Patron::removeBorrowedItem(int id) {
+    borrowedBooks.erase(id);
 }
 
 void Patron::borrowBook(int id, Item* book) {
@@ -148,11 +153,11 @@ void Patron::displayActions(Library* lib) {
             getline(std::cin, response);
             std::cout << std::endl;
 
-            if (!lib->catalog->isValidItemId(stoi(response))){
+            if (!lib->catalog->isValidItemId(response)){
                 std::cout << "Invalid Item ID" << std::endl;
                 continue;
             }
-            returnBook(stoi(response), lib->catalog->getItem(stoi(response)));
+            returnBook(std::stoi(response), lib->catalog->getItem(response));
         
         }else if (response == "5"){ //report item as lost
             std::cout << "======== REPORT LOST ITEM ========" << std::endl;

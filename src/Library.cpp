@@ -97,6 +97,7 @@ Patron* Library::getPatron(std::string email){
             } else {false;}
         }
     }
+    return nullptr;
 }
 
 void Library::createAccount(bool isLibrarian){

@@ -1,0 +1,14 @@
+ID,ISBN,title,author,format,genre,series,volume,pages
+10001-1,978-0142437247,Moby Dick,Herman Melville,Novel,Adventure Fiction;Epic,,0,720
+10001-2,978-0142437247,Moby Dick,Herman Melville,Novel,Adventure Fiction;Epic,,0,720
+10002,978-1569319017,One Piece Vol. 1,Eiichiro Oda,Manga,Action;Adventure,One Piece,1,216
+10001-3,978-0142437247,Moby Dick,Herman Melville,Novel,Adventure Fiction;Epic,,0,720
+10003,978-1591162759,One Piece Vol. 2,Eiichiro Oda,Manga,Action;Adventure,One Piece,2,208
+10004,978-0441172719,Dune,Frank Herbert,Novel,Science Fiction;Adventure,Dune,1,688
+10005,978-0590353427,Harry Potter and the Sorcerer's Stone,J.K. Rowling,Novel,Fantasy;Young Adult,Harry Potter,1,309
+10006,978-0439064873,Harry Potter and the Chamber of Secrets,J.K. Rowling,Novel,Fantasy;Young Adult,Harry Potter,2,341
+10007,978-0547928227,The Hobbit,J.R.R. Tolkien,Novel,Fantasy;Adventure,Middle-earth,0,300
+10008,978-0061120084,To Kill a Mockingbird,Harper Lee,Novel,Southern Gothic;Drama,,0,336
+10009,978-0451524935,1984,George Orwell,Novel,Dystopian;Political Fiction,,0,328
+10010,978-0141439518,Pride and Prejudice,Jane Austen,Novel,Romance;Classic,,0,480
+10011,978-1421520544,Fullmetal Alchemist Vol. 1,Hiromu Arakawa,Manga,Fantasy;Adventure,Fullmetal Alchemist,1,192

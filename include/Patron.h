@@ -19,6 +19,7 @@ public:
     double payAccountDebt(double amount);
     std::vector<std::string> getBorrowedBooks() const;
     void borrowBook(int id, Item* book);
+    void removeBorrowedItem(int id);
     void returnBook(int id, Item *book);
 
     /**

@@ -30,12 +30,13 @@ void Librarian::checkoutBook(Library* lib) {
         return;
     }
     
-    if(!lib->catalog->isValidItemId(id)){
+
+    if (!lib->catalog->isValidItemId(std::to_string(id))) {
         std::cout << "Item ID not found." << std::endl;
         return;
     }
 
-    Item* item = lib->catalog->getItem(id);
+    Item* item = lib->catalog->getItem(std::to_string(id));
     
     if (!item->hasHolds() || item->isNextHold(pat)) {
         pat->borrowBook(id, item);
@@ -79,9 +80,12 @@ void Librarian::displayActions(Library* lib) {
         } else if (response == "3"){ //add to catalog
             lib->catalog->addItem();
         
-        }else if (response == "4"){ //remove from catalog
-            lib->catalog->removeItem();
-
+        } else if (response == "4") { // remove from catalog
+            int removeId = 0;
+            std::cout << "Enter item ID to remove: ";
+            std::cin >> removeId;
+            std::cin.ignore();
+            lib->catalog->removeItem(removeId);
         }else if (response == "5"){ //sign out
             inLoop = false;
         }

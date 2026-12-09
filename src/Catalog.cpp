@@ -1,5 +1,9 @@
 #include "Catalog.h"
 #include <iostream>
+#include <fstream>
+#include <sstream>
+#include <algorithm>
+#include <cctype>
 
 #include "Book.h"
 #include "Audiobook.h"
@@ -15,42 +19,82 @@
  * - make sure no patron has item before its removed(/alter their account to reflect change)
  */
 
+std::string trim(const std::string& s) {
+    size_t start = 0;
+    while (start < s.size() && std::isspace(static_cast<unsigned char>(s[start]))) {
+        ++start;
+    }
+    size_t end = s.size();
+    while (end > start && std::isspace(static_cast<unsigned char>(s[end - 1]))) {
+        --end;
+    }
+    return s.substr(start, end - start);
+}
+
+std::vector<std::string> splitCsvLine(const std::string& line) {
+    std::vector<std::string> fields;
+    std::stringstream ss(line);
+    std::string cell;
+    while (std::getline(ss, cell, ',')) {
+        if (!cell.empty() && cell.back() == '\r') {
+            cell.pop_back();
+        }
+        fields.push_back(trim(cell));
+    }
+    if (!line.empty() && line.back() == ',') {
+        fields.push_back("");
+    }
+    return fields;
+}
+
+int parseIntOrDefault(const std::string& value, int fallback = 0) {
+    if (value.empty()) {
+        return fallback;
+    }
+    try {
+        size_t idx = 0;
+        int parsed = std::stoi(value, &idx);
+        if (idx == 0) {
+            return fallback;
+        }
+        return parsed;
+    } catch (...) {
+        return fallback;
+    }
+}
+
+void Catalog::setPatrons(const std::vector<Patron*>& patronList) {
+    patrons = patronList;
+}
+
+void Catalog::addPatron(Patron* patron) {
+    if (patron != nullptr) {
+        patrons.push_back(patron);
+    }
+}
+
 std::vector<Item *> Catalog::searchForItem(std::string input) {
     std::vector<Item*> output;
     for (auto& pair : items){
-        if (output.size() < 3 && pair.second->matchesSearch(input)) {
+        if (pair.second->matchesSearch(input)) {
             output.push_back(pair.second);
         }
     }
     return output;
 }
 
-bool Catalog::isValidItemId(int id) {
+bool Catalog::isValidItemId(const std::string& id) {
     return items.count(id);
 }
 
-Item* Catalog::getItem(int id) {
-    return items[id];
-}
-
-bool Catalog::removeItem(int id){
-    if (!isValidItemId(id)) return false;
-    Patron* p = items[id]->nextHold();
-    while (p != nullptr){
-        p->removeHold(id);
-        p = items[id]->nextHold();
-    }
-
-    delete items[id];
-    items.erase(id);
-
-    return true;
+Item* Catalog::getItem(const std::string& id) {
+    auto it = items.find(id);
+    return (it != items.end()) ? it->second : nullptr;
 }
 
 void Catalog::search(const Patron* patron) {
     std::string input;
     std::vector<Item *> outputs;
-    std::string name;
 
     std::cout << "========= SEARCH CATALOG =========" << std::endl;
     std::cout << "Enter search keyword: ";
@@ -62,21 +106,19 @@ void Catalog::search(const Patron* patron) {
         std::cout << "No matching item could be found." << std::endl;
         return;
     }
-    for(int i = 0; i < outputs.size(); i++){
-        std::cout << (i+1) << ". " << outputs[i]->display_short_name(patron) << std::endl;
+    for (size_t i = 0; i < outputs.size(); i++) {
+        std::cout << (i + 1) << ". " << outputs[i]->display_short_name(patron) << std::endl;
     }
 
     std::cout << "Enter an integer if you would like more information on an item: ";
-    std::getline(std::cin, input);
+    int select = 0;
+    std::cin >> select;
+    std::cin.ignore();
     std::cout << std::endl;
 
-    //given that searchForItem only returns top 3 (temp)
-    if (input == "1" || input == "2" || input == "3"){ 
-        if (stoi(input) <= outputs.size())
-            std::cout << outputs[stoi(input)-1]->display_item() << std::endl;
+    if (select >= 1 && select <= static_cast<int>(outputs.size())) {
+        std::cout << outputs[select - 1]->display_item() << std::endl;
     }
-
-    // else just exits
 }
 
 void Catalog::addItem() {
@@ -96,7 +138,7 @@ void Catalog::addItem() {
         return;
     }
 
-    Item* item;
+    Item* item = nullptr;
 
     if (response == "1"){
         item = new Book();
@@ -107,41 +149,130 @@ void Catalog::addItem() {
     }
 
     item->create_item();
-    items[nextIndex] = item;
-    nextIndex++;
+    addItemToCatalog(item);
 
     std::cout << "Success! Added " << item->display_short_name() << std::endl;
 }
 
-void Catalog::removeItem() {
-    int itemId;
-    std::cout << "========== REMOVE ITEM ===========" << std::endl;
-    displayEverything();
-    
-    std::cout << "Enter item id: ";
-    std::cin >> itemId;
-    std::cout << std::endl;
-
+void Catalog::removeItem(int id) {
+    std::string itemId = std::to_string(id);
     auto it = items.find(itemId);
-    
-    if (it == items.end()){
+
+    if (it == items.end()) {
         std::cout << itemId << " does not exist; exiting." << std::endl;
         return;
     }
 
+    for (Patron* patron : patrons) {
+        if (patron != nullptr) {
+            patron->removeBorrowedItem(id);
+            patron->removeHold(id);
+        }
+    }
+
+    it->second->clearHolds();
     delete it->second;
     items.erase(it);
 
     std::cout << "Success! Removed Item #" << itemId << std::endl;
-    
 }
 
-void Catalog::displayEverything() {
+void Catalog::displayEverything() const {
     std::cout << "========= CATALOG START ==========" << std::endl;
 
-    for (auto& pair : items){
+    for (const auto& pair : items){
         std::cout << pair.first << ". " << pair.second->display_short_name() << std::endl;
     }
 
     std::cout << "========== CATALOG END ===========" << std::endl;
+}
+
+void Catalog::addItemToCatalog(Item* item, const std::string& explicitId) {
+    if (item == nullptr) {
+        return;
+    }
+
+    std::string idKey = explicitId;
+    if (idKey.empty()) {
+        idKey = std::to_string(nextIndex++);
+        while (items.find(idKey) != items.end()) {
+            idKey = std::to_string(nextIndex++);
+        }
+    } else if (items.find(idKey) != items.end()) {
+        delete items[idKey];
+    }
+
+    items[idKey] = item;
+
+    int numericPrefix = parseIntOrDefault(idKey, -1);
+    if (numericPrefix >= nextIndex) {
+        nextIndex = numericPrefix + 1;
+    }
+}
+
+void Catalog::loadFromCsv(const std::string& filepath, const std::string& itemType) {
+    std::ifstream file(filepath);
+    if (!file.is_open()) {
+        std::cerr << "Failed to open CSV file: " << filepath << std::endl;
+        return;
+    }
+
+    std::string line;
+    bool isHeader = true;
+
+    while (std::getline(file, line)) {
+        std::string cleanedLine = trim(line);
+        if (cleanedLine.empty()) {
+            continue;
+        }
+        if (isHeader) {
+            isHeader = false;
+            continue;
+        }
+
+        std::vector<std::string> cols = splitCsvLine(cleanedLine);
+        if (cols.empty() || cols[0].empty()) {
+            continue;
+        }
+
+        const std::string& id = cols[0];
+        Item* item = nullptr;
+
+        if (itemType == "books" || itemType == "book") {
+            if (cols.size() < 9) {
+                std::cerr << "Skipping malformed book row: " << cleanedLine << std::endl;
+                continue;
+            }
+            Book* b = new Book();
+            b->title = cols[2];
+            item = b;
+        } else if (itemType == "audiobooks" || itemType == "audiobook") {
+            if (cols.size() < 8) {
+                std::cerr << "Skipping malformed audiobook row: " << cleanedLine << std::endl;
+                continue;
+            }
+            Audiobook* a = new Audiobook();
+            a->title = cols[1];
+            item = a;
+        } else if (itemType == "games" || itemType == "game") {
+            if (cols.size() < 7) {
+                std::cerr << "Skipping malformed game row: " << cleanedLine << std::endl;
+                continue;
+            }
+            Game* g = new Game();
+            g->title = cols[1];
+            item = g;
+        } else {
+            std::cerr << "Unknown itemType '" << itemType << "' for file " << filepath << std::endl;
+            return;
+        }
+
+        addItemToCatalog(item, id);
+    }
+}
+
+void Catalog::loadAllCatalogCsvs(const std::string& baseDir) {
+    loadFromCsv(baseDir + "/Books.csv", "books");
+    loadFromCsv(baseDir + "/Audiobooks.csv", "audiobooks");
+    loadFromCsv(baseDir + "/Game.csv", "games");
 }
