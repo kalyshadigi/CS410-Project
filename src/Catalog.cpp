@@ -244,7 +244,7 @@ void Catalog::loadFromCsv(const std::string& filepath, const std::string& itemTy
                 continue;
             }
             Book* b = new Book();
-            // Add public setters or `friend class Catalog;` in Item.h / Book.h to populate fields
+            b->title = cols[2];
             item = b;
         } else if (itemType == "audiobooks" || itemType == "audiobook") {
             if (cols.size() < 8) {
@@ -252,7 +252,7 @@ void Catalog::loadFromCsv(const std::string& filepath, const std::string& itemTy
                 continue;
             }
             Audiobook* a = new Audiobook();
-            // Add public setters or `friend class Catalog;` in Item.h / Audiobook.h to populate fields
+            a->title cols[1];
             item = a;
         } else if (itemType == "games" || itemType == "game") {
             if (cols.size() < 7) {
@@ -260,7 +260,7 @@ void Catalog::loadFromCsv(const std::string& filepath, const std::string& itemTy
                 continue;
             }
             Game* g = new Game();
-            // Add public setters or `friend class Catalog;` in Item.h / Game.h to populate fields
+            g->title = cols[1];
             item = g;
         } else {
             std::cerr << "Unknown itemType '" << itemType << "' for file " << filepath << std::endl;
