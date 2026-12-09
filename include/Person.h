@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include "Catalog.h"
 #include <iostream>
+#include "PasswordUtils.h"
 
 class Library;
 
@@ -12,7 +13,7 @@ class Person {
         int id;
         std::string userName;
         std::string email;
-        std::string password;
+        std::string passwordHash;
         bool isSignedIn;
     public:
         Person(int personId, std::string personName, std::string personEmail, std::string personPassword);
@@ -20,7 +21,10 @@ class Person {
         int getId();
         std::string getUserName() const;
         std::string getEmail() const;
-        std::string getPassword() const;
+        std::string getPasswordHash() const;
+
+        bool verifyPassword(const std::string& plain) const;
+        const std::string& getPasswordHash();
 
         bool signIn(std::string email, std::string password);
         void signOut();

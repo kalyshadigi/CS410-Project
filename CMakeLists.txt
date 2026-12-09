@@ -55,18 +55,23 @@ target_link_libraries(app PRIVATE core)#NEW LINE
 #target_link_libraries(app PRIVATE catalog)
 #target_link_libraries(app PRIVATE item)
 # -----------------------------
-# Fetch GoogleTest
+# Fetch External Libraries
 # -----------------------------
 
-# makes googletest available to the project
 include(FetchContent)
 FetchContent_Declare(
     googletest
     URL https://github.com/google/googletest/archive/refs/heads/main.zip
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE#NEW LINE
 )
+FetchContent_Declare(
+    libsodium
+    URL https://github.com/jedisct1/libsodium/archive/refs/tags/1.0.20-RELEASE.zip
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)#NEW LINE
 FetchContent_MakeAvailable(googletest)
+FetchContent_MakeAvailable(libsodium)
 
 # -----------------------------
 # GoogleTest Target Creation

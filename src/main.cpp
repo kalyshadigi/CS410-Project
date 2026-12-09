@@ -9,6 +9,10 @@ enum State {
 };
 
 int main(int argc, char* argv[]) {
+    if (sodium_init() < 0) {
+        std::cerr << "Failed to initialize libsodium" << std::endl;
+        return 1;
+    }
 
     Library* library = new Library();
 

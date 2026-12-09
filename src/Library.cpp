@@ -78,31 +78,18 @@ void Library::preloadUsers(const std::string& filename){
     }
 }
 
-bool Library::patronExists(std::string email){
-    for (auto& pair : users){
-        if (pair.first == email){
-            if (Patron* p = dynamic_cast<Patron*>(pair.second)){
-                return true;
-            } else {false;}
-        }
-    }
-    return false;
-};
+Patron* Library::getPatron(const std::string& email) const {
+    auto it = users.find(email);
+    if (it == users.end()) return nullptr;
+    return dynamic_cast<Patron*>(it->second);   // nullptr if it's a Librarian
+}
 
-Patron* Library::getPatron(std::string email){
-    for (auto& pair : users){
-        if (pair.first == email){
-            if (Patron* p = dynamic_cast<Patron*>(pair.second)){
-                return p;
-            } else {false;}
-        }
-    }
-    return nullptr;
+bool Library::patronExists(const std::string& email) const {
+    return getPatron(email) != nullptr;
 }
 
 void Library::createAccount(bool isLibrarian){
     std::string email;
-    std::string password;
     std::string name;
 
     std::cout << "========= CREATE ACCOUNT =========" << std::endl;
@@ -113,26 +100,39 @@ void Library::createAccount(bool isLibrarian){
         std::cout << "This user already exists." << std::endl;
         return;
     }
-    std::cout << "Enter password: ";
-    std::getline(std::cin, password);
+
+   std::string password = readPassword("Enter password: ");
+    if (password.size() < 8) {
+        std::cout << "Password must be at least 8 characters." << std::endl;
+        return;
+    }
+    std::string confirm = readPassword("Confirm password: ");
+    if (password != confirm) {
+        std::cout << "Passwords do not match." << std::endl;
+        return;
+    }
     std::cout << std::endl;
+
     std::cout << "Enter name: ";
     std::getline(std::cin, name);
     std::cout << std::endl;
 
+    std::string hash = hashPassword(password);
+    sodium_memzero(&password[0], password.size()); // clears password from memory for security
+    sodium_memzero(&confirm[0], confirm.size()); // clears password from memory for security
+
     totalUsers += 1;
     if (isLibrarian) {
-        users[email] = new Librarian(totalUsers, name, email, password);
+        users[email] = new Librarian(totalUsers, name, email, hash);
     }else {
-        users[email] = new Patron(totalUsers, name, email, password);
+        users[email] = new Patron(totalUsers, name, email, hash);
     }
-    std::cout << "Account Creatation Successful!" << std::endl;
+    std::cout << "Account Creation Successful!" << std::endl;
     users[email]->displayActions(this); //blocking func
 };
 
 void Library::signin(){
     std::string email;
-    std::string password;
 
     std::cout << "============ SIGN IN =============" << std::endl;
     std::cout << "Enter email: ";
@@ -143,11 +143,14 @@ void Library::signin(){
         return;
     }
 
-    std::cout << "Enter password: ";
-    std::getline(std::cin, password);
-    std::cout << std::endl;
-    if (!users[email]->signIn(email, password)){
-        std::cout << "Incorrect password." << std::endl;
+    std::string password = readPassword("Enter password: ");
+    
+    auto it = users.find(email);
+    bool ok = (it != users.end()) && it->second->signIn(email, password);
+    sodium_memzero(&password[0], password.size());
+
+    if (!ok) {
+        std::cout << "Incorrect email or password." << std::endl;
         return;
     }
 
