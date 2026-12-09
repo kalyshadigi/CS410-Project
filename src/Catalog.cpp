@@ -163,31 +163,22 @@ void Catalog::addItem() {
     std::cout << "Success! Added " << item->display_short_name() << std::endl;
 }
 
-void Catalog::removeItem() {
-    std::string itemId;
-    std::cout << "========== REMOVE ITEM ===========" << std::endl;
-    displayEverything();
-    
-    std::cout << "Enter item id: ";
-    std::getline(std::cin >> std::ws, itemId);
-    std::cout << std::endl;
-
+void Catalog::removeItem(int id) {
+    std::string itemId = std::to_string(id);
     auto it = items.find(itemId);
-    
-    if (it == items.end()){
+
+    if (it == items.end()) {
         std::cout << itemId << " does not exist; exiting." << std::endl;
         return;
     }
+
     for (Patron* patron : patrons) {
         if (patron != nullptr) {
-            try {
-                int numericId = std::stoi(itemId);
-                patron->removeBorrowedItem(numericId);
-                patron->removeHold(numericId);
-            } catch (...) {
-            }
+            patron->removeBorrowedItem(id);
+            patron->removeHold(id);
         }
     }
+
     it->second->clearHolds();
     delete it->second;
     items.erase(it);
@@ -195,10 +186,10 @@ void Catalog::removeItem() {
     std::cout << "Success! Removed Item #" << itemId << std::endl;
 }
 
-void Catalog::displayEverything() {
+void Catalog::displayEverything() const {
     std::cout << "========= CATALOG START ==========" << std::endl;
 
-    for (auto& pair : items){
+    for (const auto& pair : items){
         std::cout << pair.first << ". " << pair.second->display_short_name() << std::endl;
     }
 
