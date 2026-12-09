@@ -13,7 +13,7 @@ void Item::expireHolds(int currentDay) {
     if (currentDay < 0) return;
     while (!holdQueue.empty()) {
         if (holdQueue.front().patron == nullptr ||
-            (holdQueue.front().pickupDueDay >= 0 && currentDay > holdQueue.front().pickupDueDay)) {
+            (holdQueue.front().pickupDueDate >= 0 && currentDay > holdQueue.front().pickupDueDate)) {
             holdQueue.pop_front();
         } else {
             break;

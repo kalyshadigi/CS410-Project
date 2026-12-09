@@ -30,7 +30,7 @@ void Librarian::checkoutBook(Library* lib) {
     Item* item = lib->catalog->getItem(id);
 
     if (!item->hasHolds() || item->isNextHold(pat)) {
-        pat->borrowBook(id, item);
+        pat->borrowBook(std::stoi(id), item);
         item->addHold(pat);
         std::cout << "Success! This item has been checked out." << std::endl;
     } else if (item->checkHold(pat)) {
@@ -38,7 +38,7 @@ void Librarian::checkoutBook(Library* lib) {
     } else {
         std::cout << "This item is currently unavailable to check out." << std::endl;
         item->addHold(pat);
-        pat->addHold(id, item);
+        pat->addHold(std::stoi(id), item);
         std::cout << "You have been added to the end of the hold queue." << std::endl;
     }
 }
@@ -73,7 +73,6 @@ void Librarian::displayActions(Library* lib) {
         
         }else if (response == "4"){ //remove from catalog
             lib->catalog->removeItem();
-
         }else if (response == "5"){ //sign out
             inLoop = false;
         }
