@@ -18,32 +18,22 @@ void Librarian::checkoutBook(Library* lib) {
     Patron* pat = lib->getPatron(response);
 
     std::cout << "Enter Item ID: ";
-    getline(std::cin >> std::ws, response);
+    std::string id;
+    getline(std::cin >> std::ws, id);
     std::cout << std::endl;
 
-    int id;
-    try {
-        id = stoi(response);
-    }
-    catch (const std::logic_error& e){
-        std::cout << "Invalid Item ID" << std::endl;
-        return;
-    }
-    
-    std::string id;
-    std::cin >> id;
-    if(!lib->catalog->isValidItemId(id)){
+    if (!lib->catalog->isValidItemId(id)) {
         std::cout << "Item ID not found." << std::endl;
         return;
     }
 
     Item* item = lib->catalog->getItem(id);
-    
+
     if (!item->hasHolds() || item->isNextHold(pat)) {
         pat->borrowBook(id, item);
         item->addHold(pat);
         std::cout << "Success! This item has been checked out." << std::endl;
-    } else if (item->checkHold(pat)){
+    } else if (item->checkHold(pat)) {
         std::cout << "This item is already on hold for patron." << std::endl;
     } else {
         std::cout << "This item is currently unavailable to check out." << std::endl;

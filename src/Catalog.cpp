@@ -81,10 +81,10 @@ bool Catalog::isValidItemId(const std::string& id) {
 
 Item* Catalog::getItem(const std::string& id) {
     auto it = items.find(id);
-    return (it != items.end()) ? it->second : nullpts;
+    return (it != items.end()) ? it->second : nullptr;
 }
 
-void Catalog::removeItem(int id){
+void Catalog::removeItem(std::string& id){
     if (!isValidItemId(id)) return false;
     Patron* p = items[id]->nextHold();
     while (p != nullptr){
@@ -95,7 +95,7 @@ void Catalog::removeItem(int id){
     delete items[id];
     items.erase(id);
 
-    return true;
+    return;
 }
 
 void Catalog::search(const Patron* patron) {
@@ -122,7 +122,7 @@ void Catalog::search(const Patron* patron) {
     std::cout << std::endl;
 
     //given that searchForItem only returns top 3 (temp)
-    if (selection >= 1 && selection <= static_cast<int>(outputs.size())){ 
+    if (selection >= 1 && select <= static_cast<int>(outputs.size())){ 
         if (stoi(input) <= outputs.size())
             std::cout << outputs[stoi(input)-1]->display_item() << std::endl;
     }

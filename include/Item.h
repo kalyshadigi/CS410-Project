@@ -9,11 +9,11 @@ class Patron;
 class Item {
 protected:
     std::string title;
-    std::deque<HoldEntry> holdQueue;
     struct HoldEntry{
         Patron* patron = nullptr;
         int pickupDueDate = -1;
     };
+    std::deque<HoldEntry> holdQueue;
 public:
     Item() = default;
     virtual ~Item() = default;

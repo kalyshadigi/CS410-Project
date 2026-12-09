@@ -69,11 +69,12 @@ bool Item::matchesSearch(std::string term){
 }
 
 bool Item::checkHold(const Patron* p) const{
-    return std::find(holdQueue.begin(), holdQueue.end(), p) != holdQueue.end();
+    return std::any_of(holdQueue.begin(), holdQueue.end(), [p](const HoldEntry& entry) {return entry.patron == p;});
 }
 
 void Item::removeHold(Patron* p){
-    holdQueue.erase(std::remove(holdQueue.begin(), holdQueue.end(), p), holdQueue.end());
+    holdQueue.erase(std::remove_if(holdQueue.begin(), holdQueue.end(), [p](const HoldEntry& entry) { return entry.patron == p;}),
+    holdQueue.end());
 }
 
 std::ostream& operator<<(std::ostream& out, const Item& item){
