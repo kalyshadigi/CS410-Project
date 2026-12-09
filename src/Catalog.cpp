@@ -63,6 +63,16 @@ int parseIntOrDefault(const std::string& value, int fallback = 0) {
     }
 }
 
+void Catalog::setPatrons(const std::vector<Patron*>& patronList) {
+    patrons = patronList;
+}
+
+void Catalog::addPatron(Patron* patron) {
+    if (patron != nullptr) {
+        patrons.push_back(patron);
+    }
+}
+
 std::vector<Item *> Catalog::searchForItem(std::string input) {
     std::vector<Item*> output;
     for (auto& pair : items){
@@ -80,25 +90,6 @@ bool Catalog::isValidItemId(const std::string& id) {
 Item* Catalog::getItem(const std::string& id) {
     auto it = items.find(id);
     return (it != items.end()) ? it->second : nullptr;
-}
-
-void Catalog::removeItem(std::string& id) {
-    if (!isValidItemId(id)) {
-        return;
-    }
-
-    int currentDay = 0;
-    Patron* p = items[id]->nextHold(currentDay);
-    while (p != nullptr) {
-        try {
-            p->removeHold(std::stoi(id));
-        } catch (...) {
-        }
-        p = items[id]->nextHold(currentDay);
-    }
-
-    delete items[id];
-    items.erase(id);
 }
 
 void Catalog::search(const Patron* patron) {
@@ -248,49 +239,28 @@ void Catalog::loadFromCsv(const std::string& filepath, const std::string& itemTy
         Item* item = nullptr;
 
         if (itemType == "books" || itemType == "book") {
-            // Columns: ID,ISBN,title,author,format,genre,series,volume,pages
             if (cols.size() < 9) {
                 std::cerr << "Skipping malformed book row: " << cleanedLine << std::endl;
                 continue;
             }
             Book* b = new Book();
-            b->isbn = cols[1];
-            b->title = cols[2];
-            b->author = cols[3];
-            b->format = cols[4];
-            b->genre = cols[5];
-            b->series = cols[6];
-            b->volume = parseIntOrDefault(cols[7], 0);
-            b->pages = parseIntOrDefault(cols[8], 0);
+            // Add public setters or `friend class Catalog;` in Item.h / Book.h to populate fields
             item = b;
         } else if (itemType == "audiobooks" || itemType == "audiobook") {
-            // Columns: ID,title,author,narrator,genres,series,volume,lengthMinutes
             if (cols.size() < 8) {
                 std::cerr << "Skipping malformed audiobook row: " << cleanedLine << std::endl;
                 continue;
             }
             Audiobook* a = new Audiobook();
-            a->title = cols[1];
-            a->author = cols[2];
-            a->narrator = cols[3];
-            a->genre = cols[4];
-            a->series = cols[5];
-            a->volume = parseIntOrDefault(cols[6], 0);
-            a->duration = parseIntOrDefault(cols[7], 0);
+            // Add public setters or `friend class Catalog;` in Item.h / Audiobook.h to populate fields
             item = a;
         } else if (itemType == "games" || itemType == "game") {
-            // Columns: ID,title,developer,platform,rating,genre,releaseYear
             if (cols.size() < 7) {
                 std::cerr << "Skipping malformed game row: " << cleanedLine << std::endl;
                 continue;
             }
             Game* g = new Game();
-            g->title = cols[1];
-            g->developer = cols[2];
-            g->platform = cols[3];
-            g->rating = cols[4];
-            g->genre = cols[5];
-            g->releaseYear = parseIntOrDefault(cols[6], 0);
+            // Add public setters or `friend class Catalog;` in Item.h / Game.h to populate fields
             item = g;
         } else {
             std::cerr << "Unknown itemType '" << itemType << "' for file " << filepath << std::endl;
