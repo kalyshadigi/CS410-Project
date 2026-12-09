@@ -3,6 +3,7 @@
 #include <fstream>
 #include <sstream>
 #include <algorithm>
+#include <cctype>
 
 #include "Book.h"
 #include "Audiobook.h"
@@ -17,11 +18,8 @@
  * - figure out how to handle multiple copies
  * - make sure no patron has item before its removed(/alter their account to reflect change)
  */
-Book* book = new Book();
-Game* game = new Game();
-Audiobook* audiobook = new Audiobook();
 
- std::string trim(const std::string& s) {
+std::string trim(const std::string& s) {
     size_t start = 0;
     while (start < s.size() && std::isspace(static_cast<unsigned char>(s[start]))) {
         ++start;
@@ -84,24 +82,28 @@ Item* Catalog::getItem(const std::string& id) {
     return (it != items.end()) ? it->second : nullptr;
 }
 
-void Catalog::removeItem(std::string& id){
-    if (!isValidItemId(id)) return false;
-    Patron* p = items[id]->nextHold();
-    while (p != nullptr){
-        p->removeHold(id);
-        p = items[id]->nextHold();
+void Catalog::removeItem(std::string& id) {
+    if (!isValidItemId(id)) {
+        return;
+    }
+
+    int currentDay = 0;
+    Patron* p = items[id]->nextHold(currentDay);
+    while (p != nullptr) {
+        try {
+            p->removeHold(std::stoi(id));
+        } catch (...) {
+        }
+        p = items[id]->nextHold(currentDay);
     }
 
     delete items[id];
     items.erase(id);
-
-    return;
 }
 
 void Catalog::search(const Patron* patron) {
     std::string input;
     std::vector<Item *> outputs;
-    std::string name;
 
     std::cout << "========= SEARCH CATALOG =========" << std::endl;
     std::cout << "Enter search keyword: ";
@@ -113,21 +115,19 @@ void Catalog::search(const Patron* patron) {
         std::cout << "No matching item could be found." << std::endl;
         return;
     }
-    for(int i = 0; i < outputs.size(); i++){
-        std::cout << (i+1) << ". " << outputs[i]->display_short_name(patron) << std::endl;
+    for (size_t i = 0; i < outputs.size(); i++) {
+        std::cout << (i + 1) << ". " << outputs[i]->display_short_name(patron) << std::endl;
     }
 
     std::cout << "Enter an integer if you would like more information on an item: ";
-    std::getline(std::cin, input);
+    int select = 0;
+    std::cin >> select;
+    std::cin.ignore();
     std::cout << std::endl;
 
-    //given that searchForItem only returns top 3 (temp)
-    if (selection >= 1 && select <= static_cast<int>(outputs.size())){ 
-        if (stoi(input) <= outputs.size())
-            std::cout << outputs[stoi(input)-1]->display_item() << std::endl;
+    if (select >= 1 && select <= static_cast<int>(outputs.size())) {
+        std::cout << outputs[select - 1]->display_item() << std::endl;
     }
-
-    // else just exits
 }
 
 void Catalog::addItem() {
@@ -147,7 +147,7 @@ void Catalog::addItem() {
         return;
     }
 
-    Item* item;
+    Item* item = nullptr;
 
     if (response == "1"){
         item = new Book();
@@ -158,8 +158,6 @@ void Catalog::addItem() {
     }
 
     item->create_item();
-    //items[nextIndex] = item;
-    //nextIndex++;
     addItemToCatalog(item);
 
     std::cout << "Success! Added " << item->display_short_name() << std::endl;
@@ -182,8 +180,12 @@ void Catalog::removeItem() {
     }
     for (Patron* patron : patrons) {
         if (patron != nullptr) {
-            patron->removeBorrowedItem(itemId);
-            patron->removeHold(itemId);
+            try {
+                int numericId = std::stoi(itemId);
+                patron->removeBorrowedItem(numericId);
+                patron->removeHold(numericId);
+            } catch (...) {
+            }
         }
     }
     it->second->clearHolds();
@@ -191,7 +193,6 @@ void Catalog::removeItem() {
     items.erase(it);
 
     std::cout << "Success! Removed Item #" << itemId << std::endl;
-    
 }
 
 void Catalog::displayEverything() {
@@ -216,13 +217,11 @@ void Catalog::addItemToCatalog(Item* item, const std::string& explicitId) {
             idKey = std::to_string(nextIndex++);
         }
     } else if (items.find(idKey) != items.end()) {
-        // Replace existing item with the same ID cleanly before inserting
         delete items[idKey];
     }
 
     items[idKey] = item;
 
-    // Advance nextIndex past any numeric ID prefix so manual addItem() won't collide
     int numericPrefix = parseIntOrDefault(idKey, -1);
     if (numericPrefix >= nextIndex) {
         nextIndex = numericPrefix + 1;
@@ -263,48 +262,45 @@ void Catalog::loadFromCsv(const std::string& filepath, const std::string& itemTy
                 std::cerr << "Skipping malformed book row: " << cleanedLine << std::endl;
                 continue;
             }
-            item = new Book(
-                id,
-                cols[1],                      // ISBN
-                cols[2],                      // title 
-                cols[3],                      // author
-                cols[4],                      // format
-                cols[5],                      // genre
-                cols[6],                      // series
-                parseIntOrDefault(cols[7], 0), // volume
-                parseIntOrDefault(cols[8], 0)  // pages
-            );
+            Book* b = new Book();
+            b->isbn = cols[1];
+            b->title = cols[2];
+            b->author = cols[3];
+            b->format = cols[4];
+            b->genre = cols[5];
+            b->series = cols[6];
+            b->volume = parseIntOrDefault(cols[7], 0);
+            b->pages = parseIntOrDefault(cols[8], 0);
+            item = b;
         } else if (itemType == "audiobooks" || itemType == "audiobook") {
             // Columns: ID,title,author,narrator,genres,series,volume,lengthMinutes
             if (cols.size() < 8) {
                 std::cerr << "Skipping malformed audiobook row: " << cleanedLine << std::endl;
                 continue;
             }
-            item = new Audiobook(
-                id,
-                cols[1],                      // title
-                cols[2],                      // author
-                cols[3],                      // narrator
-                cols[4],                      // genres
-                cols[5],                      // series
-                parseIntOrDefault(cols[6], 0), // volume
-                parseIntOrDefault(cols[7], 0)  // lengthMinutes
-            );
+            Audiobook* a = new Audiobook();
+            a->title = cols[1];
+            a->author = cols[2];
+            a->narrator = cols[3];
+            a->genre = cols[4];
+            a->series = cols[5];
+            a->volume = parseIntOrDefault(cols[6], 0);
+            a->duration = parseIntOrDefault(cols[7], 0);
+            item = a;
         } else if (itemType == "games" || itemType == "game") {
             // Columns: ID,title,developer,platform,rating,genre,releaseYear
             if (cols.size() < 7) {
                 std::cerr << "Skipping malformed game row: " << cleanedLine << std::endl;
                 continue;
             }
-            item = new Game(
-                id,
-                cols[1],                      // title
-                cols[2],                      // developer
-                cols[3],                      // platform
-                cols[4],                      // rating
-                cols[5],                      // genre
-                parseIntOrDefault(cols[6], 0)  // releaseYear
-            );
+            Game* g = new Game();
+            g->title = cols[1];
+            g->developer = cols[2];
+            g->platform = cols[3];
+            g->rating = cols[4];
+            g->genre = cols[5];
+            g->releaseYear = parseIntOrDefault(cols[6], 0);
+            item = g;
         } else {
             std::cerr << "Unknown itemType '" << itemType << "' for file " << filepath << std::endl;
             return;

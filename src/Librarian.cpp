@@ -18,27 +18,35 @@ void Librarian::checkoutBook(Library* lib) {
     Patron* pat = lib->getPatron(response);
 
     std::cout << "Enter Item ID: ";
-    std::string id;
-    getline(std::cin >> std::ws, id);
+    getline(std::cin >> std::ws, response);
     std::cout << std::endl;
 
-    if (!lib->catalog->isValidItemId(id)) {
+    int id;
+    try {
+        id = stoi(response);
+    }
+    catch (const std::logic_error& e){
+        std::cout << "Invalid Item ID" << std::endl;
+        return;
+    }
+    
+    if(!lib->catalog->isValidItemId(id)){
         std::cout << "Item ID not found." << std::endl;
         return;
     }
 
     Item* item = lib->catalog->getItem(id);
-
+    
     if (!item->hasHolds() || item->isNextHold(pat)) {
-        pat->borrowBook(std::stoi(id), item);
+        pat->borrowBook(id, item);
         item->addHold(pat);
         std::cout << "Success! This item has been checked out." << std::endl;
-    } else if (item->checkHold(pat)) {
+    } else if (item->checkHold(pat)){
         std::cout << "This item is already on hold for patron." << std::endl;
     } else {
         std::cout << "This item is currently unavailable to check out." << std::endl;
         item->addHold(pat);
-        pat->addHold(std::stoi(id), item);
+        pat->addHold(id, item);
         std::cout << "You have been added to the end of the hold queue." << std::endl;
     }
 }
@@ -73,6 +81,7 @@ void Librarian::displayActions(Library* lib) {
         
         }else if (response == "4"){ //remove from catalog
             lib->catalog->removeItem();
+
         }else if (response == "5"){ //sign out
             inLoop = false;
         }
