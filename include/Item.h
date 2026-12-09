@@ -7,6 +7,7 @@
 class Patron;
 
 class Item {
+    friend class Catalog;
 protected:
     std::string title;
     struct HoldEntry{

@@ -252,7 +252,7 @@ void Catalog::loadFromCsv(const std::string& filepath, const std::string& itemTy
                 continue;
             }
             Audiobook* a = new Audiobook();
-            a->title cols[1];
+            a->title = cols[1];
             item = a;
         } else if (itemType == "games" || itemType == "game") {
             if (cols.size() < 7) {
