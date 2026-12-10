@@ -6,24 +6,63 @@ By: Kalysha Melendez Hernandez, Harman Kaur, Wren Root, Leonardo Navarro Mercado
 
 Develop a library circulation system that manages materials, patrons, checkouts, returns, and requests for unavailable items.
 
-## **How to Use**
+## **How to Build and Run**
 
-build:
-```bash
-cmake -S . -B build
-cmake --build build
+### Prerequisites:
+
+Before building the project install:
+- Git
+- CMake (3.24 or newer)
+- A C++ 17-compatible compiler
+- vckpg and libsodium (shown below)
+
+### 1. Install vcpkg and libsodium **if you don't have it already** 
+(Windows):
+In powershell, run these commands:
+```powershell
+cd C:\
+git clone https://github.com/microsoft/vcpkg.git
+cd vcpkg
+.\bootstrap-vcpkg.bat -disableMetrics
+.\vcpkg integrate install
+.\vcpkg install libsodium:x64-windows
 ```
 
-run:
+### 2. Configure the project:
+
+Windows:
+```powershell
+cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake
+```
+Linux:
 ```bash
-./build/Debug/app
-./build/Debug/app -u [filename]   # preloads users (see below)
+cmake -S . -B build \
+    -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake \
+    -DVCPKG_TARGET_TRIPLET=x64-linux
+```
+macOS (Apple Silicon):
+```bash
+cmake -S . -B build \
+    -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake \
+    -DVCPKG_TARGET_TRIPLET=arm64-osx
+```
+*Note if you are on an intel mac replace arm64 with x64*
+
+CMake will automatically download and install the dependencies specified in vcpkg.json
+
+### 3. Build:
+```bash
+     cmake --build build 
 ```
 
-test:
+### Run tests:
 ```bash
-ctest --test-dir build -C Debug     # for all tests
-./build/Debug/patron_tests          # for individual tests
+     ctest --test-dir build -C Debug --output-on-failure
+```
+
+### 4. Run the application
+```bash
+    ./build/Debug/app
 ```
 
 ## Loading Users from a CSV File
@@ -65,9 +104,9 @@ Valid roles are:
 
 Milestone 3 is a working vertical slice of our project. We chose to implement the account creation/signin for our library system.
 
-Commit: 5eac56a
+Revert to Commit: 5eac56a
 
-In this commit, we set up a menu system for our app and account creation, which is pretty straightforwards. You can create either a librarian or a patron account, which will automatically sign you in upon creation. Then, you can see your account dashboard and the choices of actions we will implement in the future. For example, a librarian account will show "2) Add to Catalog", which will enable the librarian to add an item into the catalog. In the same session, you can sign out of your account and sign back in. The system will notify you if your email is already in use, or if your password is incorrect.
+In this commit, we set up a menu system for our app and account creation, which is pretty straightforwards. You can create either a librarian or a patron account, which will automatically sign you in upon creation. Then, you can see your account dashboard and the choices of actions we will implement in the future. For example, a librarian account will show "2) Add to Catalog", which will enable the librarian to add an item into the catalog. In the same session, you can sign out of your account and sign back in. The system will notify you if your email is already in use, or if your password is incorrect. Accounts are not yet saved inbetween application runs.
 
 build:
 ```bash

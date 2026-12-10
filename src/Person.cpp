@@ -1,4 +1,5 @@
 #include "Person.h"
+#include "PasswordUtils.h"
 #include <string>
 #include <stdexcept>
 
@@ -10,13 +11,13 @@ Person::Person(int personId, std::string personName, std::string personEmail, st
             throw std::invalid_argument("Empty person name, email, or password");
         }
     id = personId;
-    userName = personName;
-    email = personEmail;
-    password = personPassword;
+    userName = std::move(personName);
+    email = std::move(personEmail);
+    passwordHash = std::move(personPassword);
     isSignedIn = false;
 }
 
-int Person::getId() {
+int Person::getId() const {
     return id;
 }
 
@@ -28,12 +29,16 @@ std::string Person::getEmail() const {
     return email;
 }
 
-std::string Person::getPassword() const {
-    return password;
+bool Person::verifyPassword(const std::string& plain) const {
+    return ::verifyPassword(passwordHash, plain);
+}
+
+const std::string& Person::getPasswordHash() const {
+    return passwordHash;
 }
 
 bool Person::signIn(std::string email, std::string password){
-    if (this->email == email && this->password == password) {
+    if (this->email == email && verifyPassword(password) == true) {
         isSignedIn = true;
         return true;
     }
