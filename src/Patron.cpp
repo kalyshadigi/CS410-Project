@@ -163,6 +163,7 @@ void Patron::displayActions(Library* lib) {
                 continue;
             }
             lib->catalog->removeCopy(response, lib->clock->getDay(), true);
+            lib->catalog->saveAllCatalogCsvs();
             accountDebt += LOST_ITEM_FINE;
 
             std::cout << "Success! Item Reported Lost." <<std::endl;

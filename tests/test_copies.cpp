@@ -62,8 +62,10 @@ TEST(CatalogIdTest, AssignsNextIdPerTypeAndPlatform) {
     EXPECT_EQ(catalog.addItemToCatalog(makeBook("B")), 10002);
     EXPECT_EQ(catalog.addItemToCatalog(makeItem<Audiobook>("Audio\nAu\nNar\n60\n")), 20001);
     EXPECT_EQ(catalog.addItemToCatalog(makeItem<Game>("Game\nE\nPS4\n")), 32001);
-    EXPECT_EQ(catalog.addItemToCatalog(makeItem<Game>("Game\nE\nSwitch\n")), 36001);
-    EXPECT_EQ(catalog.addItemToCatalog(makeItem<Game>("Game\nE\nPS4\n")), 32002);
+    EXPECT_EQ(catalog.addItemToCatalog(makeItem<Game>("Game\nE\nSwitch\n")), 36001);   // same title -> same serial
+    EXPECT_EQ(catalog.addItemToCatalog(makeItem<Game>("Other\nE\nPS4\n")), 32002);    // new title -> next serial
+    EXPECT_EQ(catalog.addItemToCatalog(makeItem<Game>("Game\nE\nPS4\n")), 32001);     // same title + platform -> copy
+    EXPECT_EQ(catalog.getItem(32001)->copyCount(), 2);
 }
 
 TEST(CatalogIdTest, NewTitleStartsWithOneCopyAndCopiesCanBeAdded) {
@@ -284,4 +286,29 @@ TEST_F(TwoCopyFixture, ShortNameShowsCheckedOutAndWaitlist) {
     EXPECT_EQ(dune->display_short_name(), "Dune | Has Waitlist");
     EXPECT_EQ(dune->display_short_name(&p1), "Dune | Borrowed");
     EXPECT_EQ(dune->display_short_name(&p3), "Dune | On Hold");
+}
+// ---------------- game serials follow the title across platforms ----------------
+
+TEST(GameSerialTest, NewPlatformReusesTheTitlesSerial) {
+    Catalog catalog;
+    EXPECT_EQ(catalog.addItemToCatalog(makeItem<Game>("Hollow Knight\nE10+\nSwitch\n")), 36001);
+    EXPECT_EQ(catalog.addItemToCatalog(makeItem<Game>("Grand Theft Auto VI\nM\nPS5\n")), 33002);
+    EXPECT_EQ(catalog.addItemToCatalog(makeItem<Game>("hollow   KNIGHT\nE10+\nPS5\n")), 33001);   // case/spaces ignored
+    EXPECT_EQ(catalog.addItemToCatalog(makeItem<Game>("Celeste\nE10+\nPC\n")), 31003);           // next unused serial anywhere
+}
+
+TEST(GameSerialTest, CsvRowWithWrongSerialIsSkipped) {
+    std::ostringstream errSink;
+    std::streambuf* oldErr = std::cerr.rdbuf(errSink.rdbuf());
+    Catalog catalog;
+    EXPECT_EQ(catalog.addItemToCatalog(new Game("36001", "Hollow Knight", "", "Switch", "", "", 0), "36001"), "36001-1");
+    EXPECT_EQ(catalog.addItemToCatalog(new Game("33002", "GTA VI", "", "PS5", "", "", 0), "33002"), "33002-1");
+    // 002 already belongs to GTA VI
+    EXPECT_EQ(catalog.addItemToCatalog(new Game("36002", "Zelda", "", "Switch", "", "", 0), "36002"), "");
+    // Hollow Knight already uses 001
+    EXPECT_EQ(catalog.addItemToCatalog(new Game("32005", "Hollow Knight", "", "PS4", "", "", 0), "32005"), "");
+    // correct serial on a new platform is fine
+    EXPECT_EQ(catalog.addItemToCatalog(new Game("32001", "Hollow Knight", "", "PS4", "", "", 0), "32001"), "32001-1");
+    std::cerr.rdbuf(oldErr);
+    EXPECT_EQ(catalog.getItem(36002), nullptr);
 }

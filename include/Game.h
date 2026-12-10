@@ -5,6 +5,7 @@
 #include "IdUtils.h"
 
 class Game : public Item {
+        friend class Catalog;
 private:
     std::string rating;
     std::string platform;

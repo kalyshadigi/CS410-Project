@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -228,4 +229,73 @@ TEST(ClockFeeTest, DueDaysAndFines) {
     EXPECT_EQ(clock.daysOverdue(15), 5);
     EXPECT_EQ(clock.daysOverdue(25), 0);
     EXPECT_DOUBLE_EQ(clock.calculateFine(15, 0.25), 1.25);
+}
+
+TEST_F(CatalogTestFixture, SaveKeepsCopiesAndGameIds) {
+    namespace fs = std::filesystem;
+    const std::string dir = "test_save_tmp";
+    fs::remove_all(dir);
+    fs::create_directories(dir);
+    fs::copy_file(booksCsvPath, dir + "/Books.csv");
+    fs::copy_file(audiobooksCsvPath, dir + "/Audiobooks.csv");
+    fs::copy_file(gamesCsvPath, dir + "/Game.csv");
+
+    std::ostringstream quiet;
+    std::streambuf* oldCout = std::cout.rdbuf(quiet.rdbuf());
+    {
+        Catalog first;
+        first.loadAllCatalogCsvs(dir);
+        first.addCopy(10001, 0);                         // 10001-3
+        first.removeCopy("10001-1", 0);                  // leaves copies 2 and 3
+        ASSERT_TRUE(first.saveAllCatalogCsvs());
+    }
+    Catalog second;
+    second.loadAllCatalogCsvs(dir);
+    std::cout.rdbuf(oldCout);
+
+    Item* moby = second.getItem("10001");
+    ASSERT_NE(moby, nullptr);
+    EXPECT_EQ(moby->copyCount(), 2);
+    EXPECT_FALSE(second.isValidItemId("10001-1"));
+    EXPECT_TRUE(second.isValidItemId("10001-2"));
+    EXPECT_TRUE(second.isValidItemId("10001-3"));
+    EXPECT_EQ(second.getItem("36001")->getTitle(), "Hollow Knight");
+    EXPECT_EQ(second.getItem("20001")->getTitle(), "Old Man's War");
+    fs::remove_all(dir);
+}
+
+TEST(CatalogSaveTest, RefusesToSaveBeforeLoading) {
+    std::ostringstream errSink;
+    std::streambuf* oldErr = std::cerr.rdbuf(errSink.rdbuf());
+    Catalog catalog;
+    EXPECT_FALSE(catalog.saveAllCatalogCsvs("test_never_written"));
+    std::cerr.rdbuf(oldErr);
+    EXPECT_FALSE(std::filesystem::exists("test_never_written"));
+}
+
+TEST_F(CatalogTestFixture, SearchIgnoresCaseAndSortsById) {
+    Catalog catalog;
+    std::ostringstream out;
+    std::streambuf* oldCout = std::cout.rdbuf(out.rdbuf());
+    catalog.loadFromCsv(booksCsvPath, "books");     // 10001 Moby Dick, 10002 One Piece Vol. 1
+    std::istringstream in("O\n\n");                 // capital O matches both titles
+    std::streambuf* oldCin = std::cin.rdbuf(in.rdbuf());
+    catalog.search();
+    std::cin.rdbuf(oldCin);
+    std::cout.rdbuf(oldCout);
+
+    std::string text = out.str();
+    size_t moby = text.find("1. [10001] Moby Dick");
+    size_t piece = text.find("2. [10002] One Piece Vol. ...");   // 16 chars, so cut to 15 + "..."
+    EXPECT_NE(moby, std::string::npos);
+    EXPECT_NE(piece, std::string::npos);
+    EXPECT_LT(moby, piece);
+}
+
+TEST(SearchMatchTest, MatchesWithoutCase) {
+    StubItem item("10001-1", "Moby Dick");
+    EXPECT_TRUE(item.matchesSearch("moby"));
+    EXPECT_TRUE(item.matchesSearch("DICK"));
+    EXPECT_TRUE(item.matchesSearch("by d"));
+    EXPECT_FALSE(item.matchesSearch("whale"));
 }

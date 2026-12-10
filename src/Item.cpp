@@ -32,7 +32,8 @@ std::string Item::display_short_name(const Patron* patron) const{
         availability = "Has Waitlist"; // add wait time here!
     }
     
-    return title.substr(0,15) + " | " + availability;
+    std::string shortTitle = title.size() > 15 ? title.substr(0,15) + "..." : title;
+    return shortTitle + " | " + availability;
 }
 
 bool Item::isNextHold(Patron* p){
@@ -44,7 +45,11 @@ bool Item::isNextHold(Patron* p){
 }
 
 bool Item::matchesSearch(std::string term){
-    return title.find(term) != std::string::npos;
+    // case-insensitive: compare lowercase copies of both
+    std::string lowerTitle = title;
+    for (char& c : lowerTitle) c = ids::toLowerChar(c);
+    for (char& c : term) c = ids::toLowerChar(c);
+    return lowerTitle.find(term) != std::string::npos;
 }
 
 bool Item::checkHold(const Patron* p) const{

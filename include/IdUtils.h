@@ -128,6 +128,27 @@ namespace ids{
         return CopyId{*base, 0};
     }
 
+    // Games: 3 P SSS -> the last 3 digits (serial) identify the title on every platform
+    inline bool isGameId(int baseId) { return baseId / 10000 == 3; }
+    inline int gameSerial(int baseId) { return baseId % 1000; }
+    inline int makeGameId(int platform, int serial) { return 30000 + platform * 1000 + serial; }
+
+    // "  Hollow   KNIGHT " -> "hollow knight" (case and extra spaces ignored)
+    inline std::string normalizeTitle(const std::string& title) {
+        std::string out;
+        bool pendingSpace = false;
+        for (char c : title) {
+            if (isSpaceChar(c)) {
+                pendingSpace = !out.empty();
+            } else {
+                if (pendingSpace) out += ' ';
+                pendingSpace = false;
+                out += toLowerChar(c);
+            }
+        }
+        return out;
+    }
+
     inline std::string formatCopyId(int base, int copyNum){
         return std::to_string(base) + "-" + std::to_string(copyNum);
     }

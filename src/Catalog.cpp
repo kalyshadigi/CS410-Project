@@ -2,12 +2,14 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
+#include <algorithm>
 
 #include "Book.h"
 #include "Audiobook.h"
 #include "Game.h"
 #include "Patron.h"
 #include "IdUtils.h"
+#include "csv.h"
 
 namespace {
 
@@ -69,11 +71,16 @@ int parseIntOrDefault(const std::string& value, int fallback = 0) {
 
 std::vector<Item *> Catalog::searchForItem(std::string input) {
     std::vector<Item*> output;
+    Item* byId = getItem(input);                 // "10001" or "10001-2" finds that title
+    if (byId != nullptr) output.push_back(byId);
     for (auto& pair : items){
-        if (output.size() < 3 && pair.second->matchesSearch(input)) {
+        if (pair.second != byId && pair.second->matchesSearch(input)) {
             output.push_back(pair.second);
         }
     }
+    // unordered_map order is arbitrary; list results by ID so they come out the same every time
+    std::sort(output.begin(), output.end(),
+              [](const Item* a, const Item* b) { return a->getId() < b->getId(); });
     return output;
 }
 
@@ -96,8 +103,54 @@ int Catalog::nextIdFor(int prefix) const{
     return largest == high ? 0 : largest + 1;
 }
 
+int Catalog::gameSerialForTitle(const std::string& title) const {
+    std::string key = ids::normalizeTitle(title);
+    for (const auto& pair : items) {
+        if (ids::isGameId(pair.first) && ids::normalizeTitle(pair.second->getTitle()) == key) {
+            return ids::gameSerial(pair.first);
+        }
+    }
+    return 0;
+}
+
+std::string Catalog::gameTitleForSerial(int serial) const {
+    for (const auto& pair : items) {
+        if (ids::isGameId(pair.first) && ids::gameSerial(pair.first) == serial) {
+            return pair.second->getTitle();
+        }
+    }
+    return "";
+}
+
+int Catalog::nextGameSerial() const {
+    int largest = 0;
+    for (const auto& pair : items) {
+        if (ids::isGameId(pair.first) && ids::gameSerial(pair.first) > largest) {
+            largest = ids::gameSerial(pair.first);
+        }
+    }
+    return largest >= 999 ? 0 : largest + 1;
+}
+
 int Catalog::addItemToCatalog(Item* item){
-    int id = nextIdFor(item->idPrefix());
+    int id = 0;
+    int prefix = item->idPrefix();
+    if (prefix >= 31 && prefix <= 38) {          // game: serial follows the title across platforms
+        int serial = gameSerialForTitle(item->getTitle());
+        if (serial == 0) serial = nextGameSerial();
+        if (serial != 0) id = ids::makeGameId(prefix - 30, serial);
+    } else {
+        id = nextIdFor(prefix);
+    }
+     if(id == 0){
+         delete item;
+         return 0;
+     }
+    if (Item* existing = getItem(id)) {          // same game already on this platform: add a copy
+        delete item;
+        existing->addCopy();
+        return id;
+    }
     if(id == 0){
         delete item;
         return 0;
@@ -235,12 +288,11 @@ void Catalog::search(const Patron* patron, int today) {
     std::getline(std::cin, input);
     std::cout << std::endl;
 
-    //given that searchForItem only returns top 3 (temp)
-    if (input == "1" || input == "2" || input == "3"){ 
-        if (stoi(input) <= outputs.size())
-            std::cout << outputs[stoi(input)-1]->display_item() << std::endl;
+    if (ids::allDigits(input)) {
+        size_t choice = std::stoul(input);
+        if (choice >= 1 && choice <= outputs.size())
+            std::cout << outputs[choice-1]->display_item() << std::endl;
     }
-
     // else just exits
 }
 
@@ -268,6 +320,7 @@ void Catalog::addItem(int today) {
             return;
         }
         std::cout << "Success! Added copy " << ids::formatCopyId(*id, copyNum) <<std::endl;
+        if (!saveAllCatalogCsvs()) std::cout << "Warning: the change was not saved to disk." << std::endl;
         return;
     }
 
@@ -294,7 +347,11 @@ void Catalog::addItem(int today) {
         return;
     }
 
-    std::cout << "Success! Added " << name << " as " << ids::formatCopyId(id, 1) << std::endl;
+    Item* added = getItem(id);
+    added->refreshEligibility(today);            // matters if it became an extra copy of an existing game
+    std::cout << "Success! Added " << name << " as "
+              << ids::formatCopyId(id, added->getCopies().back().copyNum) << std::endl;
+    if (!saveAllCatalogCsvs()) std::cout << "Warning: the change was not saved to disk." << std::endl;
 }
 
 void Catalog::removeItem(int today) {
@@ -327,11 +384,14 @@ void Catalog::removeItem(int today) {
     }
 
     std::cout << "Success! Removed Item #" << itemId << std::endl;
+    bool saved = saveAllCatalogCsvs();
 
     if(result == RemoveResult::TitleRemoved){
         std::cout << "That was the last copy, so the title was removed." << std::endl;
     }
     
+    if (!saved) std::cout << "Warning: the change was not saved to disk." << std::endl;
+
 }
 
 void Catalog::displayEverything(int today) {
@@ -377,6 +437,18 @@ std::string Catalog::addItemToCatalog(Item* item, const std::string& explicitId)
         std::cerr << "Item ID " << explicitId << " does not match the item type/platform" << std::endl;
         delete item;
         return "";
+    }
+    if (ids::isGameId(parsed->base)) {           // a game's serial must always mean the same title
+        int serial = ids::gameSerial(parsed->base);
+        std::string owner = gameTitleForSerial(serial);
+        int titleSerial = gameSerialForTitle(item->getTitle());
+        if ((!owner.empty() && ids::normalizeTitle(owner) != ids::normalizeTitle(item->getTitle()))
+            || (titleSerial != 0 && titleSerial != serial)) {
+            std::cerr << "Game ID " << explicitId << " (" << item->getTitle()
+                      << ") conflicts with another game's serial; row skipped" << std::endl;
+            delete item;
+            return "";
+        }
     }
 
     Item* title = getItem(parsed->base);
@@ -486,9 +558,56 @@ void Catalog::loadFromCsv(const std::string& filepath, const std::string& itemTy
 }
 
 void Catalog::loadAllCatalogCsvs(const std::string& baseDir) {
+    dataDir = baseDir;                           // remember where to save back to
     loadFromCsv(baseDir + "/Books.csv", "books");
     loadFromCsv(baseDir + "/Audiobooks.csv", "audiobooks");
     loadFromCsv(baseDir + "/Game.csv", "games");
+    catalogLoaded = true;
+}
+
+// ---------------- saving (one row per copy) ----------------
+
+bool Catalog::saveAllCatalogCsvs(const std::string& baseDir) const {
+    if (!catalogLoaded) {
+        std::cerr << "Catalog has not been loaded; skipping save to prevent overwriting." << std::endl;
+        return false;
+    }
+    const std::string dir = baseDir.empty() ? dataDir : baseDir;
+
+    // unordered_map order is arbitrary; sort by ID so the files don't reshuffle on every save
+    std::vector<std::pair<int, Item*>> sorted(items.begin(), items.end());
+    std::sort(sorted.begin(), sorted.end(),
+              [](const auto& a, const auto& b) { return a.first < b.first; });
+
+    csv::Rows books, audiobooks, games;
+    for (const auto& [id, item] : sorted) {
+        for (const Copy& copy : item->getCopies()) {
+            std::string copyId = ids::formatCopyId(id, copy.copyNum);
+            if (auto* b = dynamic_cast<const Book*>(item)) {
+                books.push_back({copyId, b->isbn, b->title, b->author, b->format, b->genre,
+                                 b->series, std::to_string(b->volume), std::to_string(b->pages)});
+            } else if (auto* a = dynamic_cast<const Audiobook*>(item)) {
+                audiobooks.push_back({copyId, a->title, a->author, a->narrator, a->genres,
+                                      a->series, std::to_string(a->volume), std::to_string(a->duration)});
+            } else if (auto* g = dynamic_cast<const Game*>(item)) {
+                games.push_back({copyId, g->title, g->developer, g->platform, g->rating,
+                                 g->genre, std::to_string(g->releaseYear)});
+            }
+        }
+    }
+
+    try {
+        csv::writeFile(dir + "/Books.csv",
+                       "ID,ISBN,title,author,format,genre,series,volume,pages", books);
+        csv::writeFile(dir + "/Audiobooks.csv",
+                       "ID,title,author,narrator,genre,series,volume,lengthMinutes", audiobooks);
+        csv::writeFile(dir + "/Game.csv",
+                       "ID,title,developer,platform,rating,genre,releaseYear", games);
+    } catch (const std::exception& e) {
+        std::cerr << "Could not save catalog: " << e.what() << std::endl;
+        return false;
+    }
+    return true;
 }
 
 // ---------------- missed pickups ----------------

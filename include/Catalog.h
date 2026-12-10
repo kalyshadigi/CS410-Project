@@ -10,12 +10,21 @@ class Catalog {
 private:
     std::unordered_map<int, Item*> items;
     int nextIdFor(int prefix) const;
+    std::string dataDir = "data/Items";
+    bool catalogLoaded = false; // set once the CSVs have been read; saving is refused before that
 
-    /**
-     * @returns a list of possible Items that match search term
-     *          in the catalog; UP TO 3 RESULTS (for now)
-     * @param input search term
-     */
+    /** Serial (last 3 digits) already used by this game title on any platform, or 0 */
+    int gameSerialForTitle(const std::string& title) const;
+    /** Title that owns this game serial on any platform, or "" if unused */
+    std::string gameTitleForSerial(int serial) const;
+    /** Next serial not used by any game on any platform; 0 if all 999 are used */
+    int nextGameSerial() const;
+
+    /** 
+    * @returns every Item whose title contains the search term (any case),
+    *          or whose ID matches it, sorted by ID
+    * @param input search term or item ID ("10001" / "10001-2")
+    */
     std::vector<Item*> searchForItem(std::string input);
 
 
@@ -70,7 +79,9 @@ public:
 
     /** Loads one CSV; itemType is "books", "audiobooks" or "games" */
     void loadFromCsv(const std::string& filepath, const std::string& itemType);
-    void loadAllCatalogCsvs(const std::string& baseDir = "data");
+    void loadAllCatalogCsvs(const std::string& baseDir = "data/Items");
+    /** Writes one row per copy (e.g. 10001-2) to the three CSVs; "" means the folder it loaded from */
+    bool saveAllCatalogCsvs(const std::string& baseDir = "") const;
 
     int addCopy(int id, int today);
 

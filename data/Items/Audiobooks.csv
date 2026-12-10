@@ -1,14 +1,14 @@
 ID,title,author,narrator,genre,series,volume,lengthMinutes
-20001,Old Man's War,John Scalzi,William Dufris,Sci-Fi;Adventure;Space Opera,Old Man's War,1,595
-20002,The Ghost Brigades,John Scalzi,William Dufris,Sci-Fi;Adventure;Space Opera,Old Man's War,2,625
-20003,We Are Legion (We Are Bob),Dennis E. Taylor,Ray Porter,Sci-Fi;Fantasy,Bobiverse,1,956
-20004,A Spy in the House of Love,Anais Nin,Barbara Caruso,Literary Fiction;Drama;Romance,,0,295
-20005,For We Are Many,Dennis E. Taylor,Ray Porter,Sci-Fi;Adventure,Bobiverse,2,930
-20006,All These Worlds,Dennis E. Taylor,Ray Porter,Sci-Fi;Adventure,Bobiverse,3,980
-20007,Project Hail Mary,Andy Weir,Ray Porter,Sci-Fi;Adventure;Thriller,,0,970
-20008,The Martian,Andy Weir,R.C. Bray,Sci-Fi;Adventure;Survival,,0,908
-20009,Piranesi,Susanna Clarke,Chiwetel Ejiofor,Fantasy;Mystery;Literary Fiction,,0,428
-20010,The Name of the Wind,Patrick Rothfuss,Nick Podehl,Fantasy;Adventure,The Kingkiller Chronicle,1,1614
-20011,Dune,Frank Herbert,Scott Brick,Sci-Fi;Adventure;Space Opera,Dune,1,1268
-20012,The Left Hand of Darkness,Ursula K. Le Guin,George Guidall,Sci-Fi;Political Fiction;Adventure,Hainish Cycle,0,720
-20013,Circe,Madeline Miller,Perdita Weeks,Fantasy;Mythology;Historical Fiction,,0,684
+20001-1,Old Man's War,John Scalzi,William Dufris,Sci-Fi;Adventure;Space Opera,Old Man's War,1,595
+20002-1,The Ghost Brigades,John Scalzi,William Dufris,Sci-Fi;Adventure;Space Opera,Old Man's War,2,625
+20003-1,We Are Legion (We Are Bob),Dennis E. Taylor,Ray Porter,Sci-Fi;Fantasy,Bobiverse,1,956
+20004-1,A Spy in the House of Love,Anais Nin,Barbara Caruso,Literary Fiction;Drama;Romance,,0,295
+20005-1,For We Are Many,Dennis E. Taylor,Ray Porter,Sci-Fi;Adventure,Bobiverse,2,930
+20006-1,All These Worlds,Dennis E. Taylor,Ray Porter,Sci-Fi;Adventure,Bobiverse,3,980
+20007-1,Project Hail Mary,Andy Weir,Ray Porter,Sci-Fi;Adventure;Thriller,,0,970
+20008-1,The Martian,Andy Weir,R.C. Bray,Sci-Fi;Adventure;Survival,,0,908
+20009-1,Piranesi,Susanna Clarke,Chiwetel Ejiofor,Fantasy;Mystery;Literary Fiction,,0,428
+20010-1,The Name of the Wind,Patrick Rothfuss,Nick Podehl,Fantasy;Adventure,The Kingkiller Chronicle,1,1614
+20011-1,Dune,Frank Herbert,Scott Brick,Sci-Fi;Adventure;Space Opera,Dune,1,1268
+20012-1,The Left Hand of Darkness,Ursula K. Le Guin,George Guidall,Sci-Fi;Political Fiction;Adventure,Hainish Cycle,0,720
+20013-1,Circe,Madeline Miller,Perdita Weeks,Fantasy;Mythology;Historical Fiction,,0,684

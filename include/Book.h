@@ -4,6 +4,7 @@
 #include "Item.h"
 
 class Book : public Item {
+    friend class Catalog;
 private:
     std::string author;
     int pages = 0; // should this be included?  same with everything commented out below

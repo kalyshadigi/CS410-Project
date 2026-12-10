@@ -12,11 +12,12 @@
 #include <algorithm>
 #include <filesystem>
 #include <vector>
+#include <limits>
 
 Library::Library(){
     catalog = new Catalog();
     clock = new Clock();
-    catalog->loadAllCatalogCsvs("data");
+    
 }
 
 bool Library::preloadUsers(const std::string& filename) {
@@ -202,7 +203,13 @@ void Library::incrementClock(){
     std::cout << "======== INCREMENT CLOCK =========" << std::endl;
     std::cout << "It is currently Day " << clock->getDay() << std::endl;
     std::cout << "Enter number of days to add: ";
-    std::cin >> daysToAdd;
+    if (!(std::cin >> daysToAdd) || daysToAdd < 0) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Invalid number. The day was not changed." << std::endl;
+        return;
+    }
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     clock->increment(daysToAdd);
     std::cout << "\n Success! It is now Day " << clock->getDay() << std::endl;
     catalog->processExpiredHolds(clock->getDay()); //missed pickups pass to the next in line
