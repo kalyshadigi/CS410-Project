@@ -33,7 +33,7 @@ bool Person::verifyPassword(const std::string& plain) const {
     return ::verifyPassword(passwordHash, plain);
 }
 
-const std::string& Person::getPasswordHash() {
+const std::string& Person::getPasswordHash() const {
     return passwordHash;
 }
 

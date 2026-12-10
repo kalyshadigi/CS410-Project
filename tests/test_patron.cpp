@@ -1,6 +1,6 @@
-// #include <gtest/gtest.h>
+#include <gtest/gtest.h>
 #include "Patron.h"
 
-// TEST(ProductTest, RandomTest){
+// TEST(PatronTest, RandomTest){
 //     EXPECT_TRUE(1);
 // }

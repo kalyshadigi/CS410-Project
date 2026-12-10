@@ -21,10 +21,9 @@ class Person {
         int getId();
         std::string getUserName() const;
         std::string getEmail() const;
-        std::string getPasswordHash() const;
 
         bool verifyPassword(const std::string& plain) const;
-        const std::string& getPasswordHash();
+        const std::string& getPasswordHash() const;
 
         bool signIn(std::string email, std::string password);
         void signOut();

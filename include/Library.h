@@ -30,8 +30,8 @@ public:
      */
     void preloadUsers(const std::string& filename);
 
-    bool patronExists(std::string email);
-    Patron* getPatron(std::string email);
+    Patron* getPatron(const std::string& email) const;
+    bool patronExists(const std::string& email) const;
 
     /**
      * Blocking function that allows user to create and

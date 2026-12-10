@@ -2,7 +2,11 @@
 #include "Person.h"
 #include "Patron.h"
 #include "Librarian.h"
+#include "csv.h"
+#include "PasswordUtils.h"
 
+#include <iostream>
+#include <stdexcept>
 #include <fstream>
 #include <sstream>
 
@@ -11,71 +15,63 @@ Library::Library(){
     clock = new Clock();
 }
 
-/**
- * CSV parser adapted from:
- * https://mojoauth.com/dev-guides/serialize-and-deserialize-csv-with-cpp
- *
- * Original source accessed December 2026.
- * May be modified for use in the CS410 Library project.
- */
-std::vector<std::vector<std::string>> parse(const std::string& in) {
-    std::vector<std::vector<std::string>> rows;
-    std::vector<std::string> row;
-    std::string field;
-    bool inq = false;
-    for (size_t i = 0; i < in.size(); ++i) {
-        char c = in[i];
-        if (inq) {
-            if (c == '"' && i + 1 < in.size() && in[i + 1] == '"') { field += '"'; ++i; }
-            else if (c == '"') inq = false;
-            else field += c;
-        } else if (c == '"') inq = true;
-        else if (c == ',') { row.push_back(field); field.clear(); }
-        else if (c == '\n') { row.push_back(field); field.clear(); rows.push_back(row); row.clear(); }
-        else if (c != '\r') field += c;
-    }
-    if (!field.empty() || !row.empty()) { row.push_back(field); rows.push_back(row); }
-    return rows;
-}
-
-void Library::preloadUsers(const std::string& filename){
-    
-    std::ifstream file(filename);
-    if (!file.is_open()) {
+void Library::preloadUsers(const std::string& filename) {
+    csv::Rows rows;
+    if (!csv::readFile(filename, rows)) {
         std::cout << "Could not open " << filename << std::endl;
         return;
     }
 
-    // grabs entire file to load into parse()
-    std::stringstream buffer;
-    buffer << file.rdbuf();
+    bool needsResave = false;
 
-    auto rows = parse(buffer.str());
-
-    // Skip header
-    for (size_t i = 1; i < rows.size(); ++i) {
+    for (size_t i = 0; i < rows.size(); ++i) {
         const auto& row = rows[i];
+        const size_t line = i + 2;                 // header + 1-based, matches a text editor
 
         if (row.size() != 4) {
-            std::cout << "Skipping malformed row " << i+1 << std::endl;
+            std::cout << "Skipping malformed row " << line << std::endl;
             continue;
         }
 
-        const std::string& name = row[0];
+        const std::string& name  = row[0];
         const std::string& email = row[1];
-        const std::string& password = row[2];
-        const std::string& role = row[3];
+        std::string stored       = row[2];
+        const std::string& role  = row[3];
 
-        if (role == "patron") {
-            users[email] = new Patron(++totalUsers, name, email, password);
-        
-        } else if (role == "librarian") {
-            users[email] = new Librarian(++totalUsers, name, email, password);
-        
-        } else {
-            std::cout << "Skipping invalid role: " << role << std::endl;
+        if (users.count(email)) {
+            std::cout << "Skipping duplicate email: " << email << std::endl;
+            continue;
+        }
+        if (stored.empty()) {
+            std::cout << "Skipping row " << line << ": empty password" << std::endl;
+            continue;
+        }
+
+        // Migration: plain-text seed data gets hashed; real Argon2 hashes pass through
+        bool migrated = false;
+        if (stored.rfind("$argon2", 0) != 0) {
+            stored = hashPassword(stored);
+            migrated = true;
+        }
+
+        try {
+            int id = totalUsers + 1;
+            if (role == "patron")
+                users[email] = new Patron(id, name, email, stored);
+            else if (role == "librarian")
+                users[email] = new Librarian(id, name, email, stored);
+            else {
+                std::cout << "Skipping invalid role: " << role << std::endl;
+                continue;
+            }
+            totalUsers = id;
+            if (migrated) needsResave = true;
+        } catch (const std::invalid_argument& e) {
+            std::cout << "Skipping row " << line << ": " << e.what() << std::endl;
         }
     }
+
+    // if (needsResave) saveUsers(filename);
 }
 
 Patron* Library::getPatron(const std::string& email) const {

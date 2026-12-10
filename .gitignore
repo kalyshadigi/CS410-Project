@@ -7,6 +7,7 @@ build/
 #IDE files
 .vscode/
 .idea/
+vcpkg_installed/
 
 # Operating system files
 .DS_Store

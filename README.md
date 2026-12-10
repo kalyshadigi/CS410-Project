@@ -8,22 +8,46 @@ Develop a library circulation system that manages materials, patrons, checkouts,
 
 ## **How to Use**
 
-build:
+### Install vcpkg if you don't have it already (Windows)
 ```bash
-cmake -S . -B build
-cmake --build build
+cd C:\
+git clone https://github.com/microsoft/vcpkg.git
+cd vcpkg
+.\bootstrap-vcpkg.bat
 ```
 
-run:
+
+### Configure and build with vcpkg (below is all 1 line, this is so that the external library sodium is correctly linked to the project):
+
+Windows:
 ```bash
-./build/Debug/app
-./build/Debug/app -u [filename]   # preloads users (see below)
+    cmake -S . -B build `
+      -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake `
+      -DVCPKG_TARGET_TRIPLET=x64-windows-static
+```
+Linux:
+```bash
+cmake -S . -B build \
+    -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake \
+    -DVCPKG_TARGET_TRIPLET=x64-linux
+```
+macOS (Apple Silicon):
+```bash
+cmake -S . -B build \
+    -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake \
+    -DVCPKG_TARGET_TRIPLET=arm64-osx
+```
+*Note if you are on an intel mac replace arm64 with x64*
+
+
+### Compile (Debug FOR MSVC, Will automatically build the tests as well):
+```bash
+     cmake --build build --config Debug
 ```
 
-test:
+### Run tests:
 ```bash
-ctest --test-dir build -C Debug     # for all tests
-./build/Debug/patron_tests          # for individual tests
+     ctest --test-dir build -C Debug --output-on-failure
 ```
 
 ## Loading Users from a CSV File
