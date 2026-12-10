@@ -6,10 +6,19 @@ By: Kalysha Melendez Hernandez, Harman Kaur, Wren Root, Leonardo Navarro Mercado
 
 Develop a library circulation system that manages materials, patrons, checkouts, returns, and requests for unavailable items.
 
-## **How to Use**
+## **How to Build and Run**
 
-### Install vcpkg if you don't have it already (Windows)
-```bash
+### Prerequisites:
+
+Before building the project install:
+- Git
+- CMake (3.24 or newer)
+- A C++ 17-compatible compiler
+- vckpg
+
+### 1. Install vcpkg **if you don't have it already** 
+(Windows):
+```powershell
 cd C:\
 git clone https://github.com/microsoft/vcpkg.git
 cd vcpkg
@@ -17,10 +26,10 @@ cd vcpkg
 ```
 
 
-### Configure and build with vcpkg (below is all 1 line, this is so that the external library sodium is correctly linked to the project):
+### 2. Configure the project:
 
 Windows:
-```bash
+```powershell
     cmake -S . -B build `
       -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake `
       -DVCPKG_TARGET_TRIPLET=x64-windows-static
@@ -39,8 +48,9 @@ cmake -S . -B build \
 ```
 *Note if you are on an intel mac replace arm64 with x64*
 
+CMake will automatically download and install the dependencies specified in vcpkg.json
 
-### Compile (Debug FOR MSVC, Will automatically build the tests as well):
+### 3. Compile (Debug Configuration for Testing):
 ```bash
      cmake --build build --config Debug
 ```
@@ -48,6 +58,11 @@ cmake -S . -B build \
 ### Run tests:
 ```bash
      ctest --test-dir build -C Debug --output-on-failure
+```
+
+### 4. Run the application
+```bash
+    ./build/Debug/app
 ```
 
 ## Loading Users from a CSV File
