@@ -51,7 +51,7 @@ void Librarian::displayActions(Library* lib) {
         std::cout << "2) Checkout Item for Patron" << std::endl;
         std::cout << "3) Add to Catalog" << std::endl;
         std::cout << "4) Remove from Catalog" << std::endl;
-        std::cout << "5) SIGN OUT" << std::endl;
+        std::cout << "0) SIGN OUT" << std::endl;
         std::cout << "==================================" << std::endl;
         std::cout << "Enter an integer: ";
         getline(std::cin >> std::ws, response);
@@ -69,7 +69,7 @@ void Librarian::displayActions(Library* lib) {
         }else if (response == "4"){ //remove from catalog
             lib->catalog->removeItem(lib->clock->getDay());
 
-        }else if (response == "5"){ //sign out
+        }else if (response == "0"){ //sign out
             inLoop = false;
         }
     }

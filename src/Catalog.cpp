@@ -314,7 +314,7 @@ void Catalog::addItem(int today) {
     std::cout << "2) Add Audiobook" << std::endl;
     std::cout << "3) Add Game" << std::endl;
     std::cout << "4) Add Copy of Existing Item"<<std::endl;
-    std::cout << "5) EXIT" << std::endl;
+    std::cout << "0) EXIT" << std::endl;
     std::cout << "==================================" << std::endl;
     std::cout << "Enter an integer: ";
     getline(std::cin, response);

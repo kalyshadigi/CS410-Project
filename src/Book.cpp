@@ -8,8 +8,14 @@ void Book::create_item() {
     std::cout << "Author: ";
     std::getline(std::cin, author);
     std::cout << "Pages: ";
-    std::cin >> pages;
-    std::cin.ignore();
+
+    while (!(std::cin >> pages) || pages <= 0) {
+        std::cout << "Invalid input. Please enter a positive integer: ";
+        std::cin.clear();
+        std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n'); 
+    }
+
+    std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
 
     
 }

@@ -46,7 +46,7 @@ int main(int argc, char* argv[]) {
         cout << "2) Create Patron Account" << endl;
         cout << "3) Create Librarian Account" << endl;
         cout << "4) Increment Day" << endl;
-        cout << "5) EXIT" << endl;
+        cout << "0) EXIT" << endl;
         cout << "==================================" << endl;
         cout << "Enter an integer: ";
         if (!getline(cin >> std::ws, choice)) {
@@ -55,7 +55,7 @@ int main(int argc, char* argv[]) {
                 break;
             }
             cin.clear();                 // a bad number earlier left cin in a failed state
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cin.ignore((numeric_limits<streamsize>::max)(), '\n');
             continue;
         }
         cout << endl;
@@ -68,10 +68,10 @@ int main(int argc, char* argv[]) {
             library->createAccount(true);
         }else if (choice == "4"){
             library->incrementClock();
-        } else if (choice == "5"){
+        } else if (choice == "0"){
             state = EXIT;
         } else {
-            cout << "Invalid choice. Enter a number from 1 to 5." << endl;
+            cout << "Invalid choice. Enter a number from 0 to 4." << endl;
         } 
         
         

@@ -99,7 +99,7 @@ void Patron::displayActions(Library* lib) {
         std::cout << "4) Return Item" << std::endl;
         std::cout << "5) Report Lost Item" << std::endl;
         std::cout << "6) Search Catalog" << std::endl;
-        std::cout << "7) SIGN OUT" << std::endl;
+        std::cout << "0) SIGN OUT" << std::endl;
         std::cout << "==================================" << std::endl;
         std::cout << "Enter an integer: ";
         getline(std::cin >> std::ws, response);
@@ -176,7 +176,7 @@ void Patron::displayActions(Library* lib) {
         }else if (response == "6"){ //search items
             lib->catalog->search(this, lib->clock->getDay());
 
-        }else if (response == "7"){ //sign out
+        }else if (response == "0"){ //sign out
             inLoop = false;
         }
     }

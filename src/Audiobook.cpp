@@ -9,8 +9,14 @@ void Audiobook::create_item() {
     std::cout << "Narrator: ";
     std::getline(std::cin, narrator);
     std::cout << "Total Minutes: ";
-    std::cin >> duration;
-    std::cin.ignore();
+    
+    while (!(std::cin >> duration) || duration <= 0) {
+        std::cout << "Invalid input. Please enter a positive integer: ";
+        std::cin.clear();
+        std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n'); 
+    }
+
+    std::cin.ignore((std::numeric_limits<std::streamsize>::max)(), '\n');
 }
 
 std::string Audiobook::display_item() const {
