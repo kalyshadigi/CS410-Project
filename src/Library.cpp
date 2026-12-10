@@ -9,6 +9,9 @@
 #include <stdexcept>
 #include <fstream>
 #include <sstream>
+#include <algorithm>
+#include <filesystem>
+#include <vector>
 
 Library::Library(){
     catalog = new Catalog();
@@ -75,6 +78,40 @@ bool Library::preloadUsers(const std::string& filename) {
     return needsResave;
 }
 
+void Library::saveUsers(const std::string& filename) const {
+    // save in ID order: IDs are reassigned from file order on load, so this keeps them stable
+    std::vector<const Person*> sorted;
+    for (const auto& kv : users) sorted.push_back(kv.second);
+    std::sort(sorted.begin(), sorted.end(),
+              [](const Person* a, const Person* b) { return a->getId() < b->getId(); });
+
+    csv::Rows rows;
+    for (const Person* u : sorted) {
+        std::string role = dynamic_cast<const Librarian*>(u) ? "librarian" : "patron";
+        rows.push_back({u->getUserName(), u->getEmail(), u->getPasswordHash(), role});
+    }
+
+    try {
+        csv::writeFile(filename, "name,email,password_hash,role", rows);
+    } catch (const std::exception& e) {
+        std::cout << "Could not save accounts: " << e.what() << std::endl;
+    }
+}
+
+void Library::loadAccounts(const std::string& accountsFile) {
+    accountsPath = accountsFile;
+    if (std::filesystem::exists(accountsFile)) {
+        if (preloadUsers(accountsFile)) saveUsers(accountsFile);   // hash any hand-edited plain text
+    }
+    // no file yet: start with no accounts; -u or createAccount will create it
+}
+
+// Used by the -u flag: import a file, then persist the result to Accounts.csv
+void Library::importUsers(const std::string& filename) {
+    preloadUsers(filename);
+    saveUsers(accountsPath);
+}
+
 Patron* Library::getPatron(const std::string& email) const {
     auto it = users.find(email);
     if (it == users.end()) return nullptr;
@@ -127,6 +164,7 @@ void Library::createAccount(bool isLibrarian){
         users[email] = new Patron(totalUsers, name, email, hash);
     }
     std::cout << "Account Creation Successful!" << std::endl;
+    saveUsers(accountsPath);
     users[email]->displayActions(this); //blocking func
 };
 

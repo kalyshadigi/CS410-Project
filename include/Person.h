@@ -18,7 +18,7 @@ class Person {
     public:
         Person(int personId, std::string personName, std::string personEmail, std::string personPassword);
         virtual ~Person() = default;
-        int getId();
+        int getId() const;
         std::string getUserName() const;
         std::string getEmail() const;
 

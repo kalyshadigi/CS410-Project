@@ -17,7 +17,7 @@ Person::Person(int personId, std::string personName, std::string personEmail, st
     isSignedIn = false;
 }
 
-int Person::getId() {
+int Person::getId() const {
     return id;
 }
 

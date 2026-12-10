@@ -104,4 +104,10 @@ Compile (Debug FOR MSVC, Will automatically build the tests as well):
 Run tests:
      ctest --test-dir build -C Debug --output-on-failure
 
+Run program:
+     build/Debug/app
+     
+Run with dummy accounts:
+     build/Debug/app -u
+
 ]]
