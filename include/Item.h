@@ -31,6 +31,8 @@ protected:
 
 public:
     Item() = default;
+    /** For CSV rows: idText may be "10001" or "10001-2" (only the base ID is kept) */
+    Item(const std::string& idText, std::string itemTitle);
     virtual ~Item() = default;
 
     int getId() const {return id;}
@@ -42,6 +44,8 @@ public:
 
     //** Add next copy number; @returns that number */
     int addCopy();
+    /** Adds a copy with a specific number (CSV rows); false if it already exists */
+    bool addCopyWithNumber(int copyNum);
     bool eraseCopy(int copyNum);
     Copy* findCopy(int copyNum);
     Copy* findAvailableCopy();
@@ -55,6 +59,8 @@ public:
     bool isEligible(const Patron* p) const;
     int pickupDeadlineFor(const Patron* p) const;
     void refreshEligibility(int today);
+    /** Drops eligible patrons who missed their pickup; @returns who was dropped */
+    std::vector<Patron*> expireHolds(int today);
 
     //copy circulation
     int checkoutCopy(Patron* p, int today);
@@ -69,6 +75,7 @@ public:
     bool checkHold(const Patron* p) const;
     Patron* nextHold();
     bool hasHolds() const;
+    void clearHolds();
 
     virtual void create_item() = 0;
     virtual std::string display_item() const = 0;

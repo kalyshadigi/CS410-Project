@@ -21,9 +21,9 @@ private:
 public:
     Clock();
     
-    int getDay();
+    int getDay() const;
     void increment(int num);
-    bool isDay(int num);
+    bool isDay(int num) const;
     bool isPast(int num) const;
 
     //fines and due dates

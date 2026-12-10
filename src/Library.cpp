@@ -9,6 +9,7 @@
 Library::Library(){
     catalog = new Catalog();
     clock = new Clock();
+    catalog->loadAllCatalogCsvs("data");
 }
 
 /**
@@ -164,4 +165,5 @@ void Library::incrementClock(){
     std::cin >> daysToAdd;
     clock->increment(daysToAdd);
     std::cout << "\n Success! It is now Day " << clock->getDay() << std::endl;
+    catalog->processExpiredHolds(clock->getDay()); //missed pickups pass to the next in line
 };

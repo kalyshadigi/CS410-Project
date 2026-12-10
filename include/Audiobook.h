@@ -7,7 +7,20 @@ class Audiobook : public Item {
 private:
     std::string author;
     std::string narrator;
-    int duration = 0;
+    int duration = 0;   // minutes
+    std::string genres;
+    std::string series;
+    int volume = 0;
+ 
+ public:
+    Audiobook() = default;
+    /** CSV columns: ID,title,author,narrator,genres,series,volume,lengthMinutes */
+    Audiobook(const std::string& id, const std::string& title, const std::string& author,
+              const std::string& narrator, const std::string& genres, const std::string& series,
+              int volume, int lengthMinutes)
+        : Item(id, title), author(author), narrator(narrator), duration(lengthMinutes),
+          genres(genres), series(series), volume(volume) {}
+
 
 
 public:

@@ -2,11 +2,15 @@
 
 #include <cstdio>
 #include <fstream>
+#include <iostream>
+#include <sstream>
 #include <string>
 #include <vector>
-#include <sstream>
 
+#include "Book.h"
 #include "Catalog.h"
+#include "Clock.h"
+#include "Game.h"
 #include "Item.h"
 #include "Patron.h"
 
@@ -16,20 +20,20 @@ namespace {
 // constructors aren't fixed yet; replace with Book/Audiobook/Game once wired.
 class StubItem : public Item {
 private:
-    std::string id;
     std::string details;
 
 public:
     StubItem(const std::string& itemId, const std::string& itemTitle, const std::string& info = "")
-        : Item(), id(itemId), details(info) { 
-        title = itemTitle; 
-    }
+        : Item(itemId, itemTitle), details(info) {}
+
+    int idPrefix() const override { return 0; }   // 0 = skip the type/platform ID check
+
     std::string display_item() const override {
         return title + (details.empty() ? "" : " - " + details);
     }
 
     void create_item() override {
-        if (id.empty()) id = "99999";
+        if (id == 0) id = 19999;
         if (title.empty()) title = "Untitled Stub";
     }
 };
@@ -94,13 +98,17 @@ TEST_F(CatalogTestFixture, LoadsBooksIncludingMobyDickCopies) {
     EXPECT_TRUE(catalog.isValidItemId("10001-2"));
     EXPECT_TRUE(catalog.isValidItemId("10002"));
 
+    // Rows with the same base ID are copies of ONE title
     Item* copy1 = catalog.getItem("10001-1");
     Item* copy2 = catalog.getItem("10001-2");
     ASSERT_NE(copy1, nullptr);
     ASSERT_NE(copy2, nullptr);
-    EXPECT_NE(copy1, copy2);
-    EXPECT_NE(copy1->display_short_name().find("Moby Dick"), std::string::npos); 
-    EXPECT_NE(copy2->display_short_name().find("Moby Dick"), std::string::npos);
+    EXPECT_EQ(copy1, copy2);
+    EXPECT_EQ(copy1->getId(), 10001);
+    EXPECT_EQ(copy1->copyCount(), 2);
+    EXPECT_EQ(copy1->getTitle(), "Moby Dick");
+    EXPECT_FALSE(catalog.isValidItemId("10001-3"));
+    EXPECT_EQ(catalog.getItem("10002")->copyCount(), 1);   // no suffix -> copy 1
 }
 
 TEST_F(CatalogTestFixture, LoadsAudiobooksAndGames) {
@@ -115,8 +123,8 @@ TEST_F(CatalogTestFixture, LoadsAudiobooksAndGames) {
     Item* game = catalog.getItem("36001");
     ASSERT_NE(bookAudio, nullptr);
     ASSERT_NE(game, nullptr);
-EXPECT_NE(bookAudio->display_short_name().find("Old Man's War"), std::string::npos);
-    EXPECT_NE(game->display_short_name().find("Hollow Knight"), std::string::npos);
+    EXPECT_EQ(bookAudio->getTitle(), "Old Man's War");
+    EXPECT_EQ(game->getTitle(), "Hollow Knight");
 }
 
 TEST(ItemHoldQueueTest, HoldQueueOrderAndClear) {
@@ -124,40 +132,100 @@ TEST(ItemHoldQueueTest, HoldQueueOrderAndClear) {
     Patron p1(1, "Alice", "alice@example.com", "pw1");
     Patron p2(2, "Bob", "bob@example.com", "pw2");
 
-    EXPECT_FALSE(item.hasHolds(0)); 
-    EXPECT_EQ(item.nextHold(0), nullptr); 
+    EXPECT_FALSE(item.hasHolds());
+    EXPECT_EQ(item.nextHold(), nullptr);
 
-    item.addHold(&p1, 5); 
-    item.addHold(&p2, 5); 
-    EXPECT_TRUE(item.hasHolds(0)); 
-    EXPECT_TRUE(item.isNextHold(&p1, 0)); 
-    EXPECT_FALSE(item.isNextHold(&p2, 0)); 
+    item.addHold(&p1);
+    item.addHold(&p2);
+    EXPECT_TRUE(item.hasHolds());
+    EXPECT_TRUE(item.isNextHold(&p1));
+    EXPECT_FALSE(item.isNextHold(&p2));
 
-    EXPECT_EQ(item.nextHold(0), &p1); 
-    EXPECT_TRUE(item.isNextHold(&p2, 0));
+    EXPECT_EQ(item.nextHold(), &p1);
+    EXPECT_TRUE(item.isNextHold(&p2));
 
     item.clearHolds();
-    EXPECT_FALSE(item.hasHolds(0)); 
-    EXPECT_EQ(item.nextHold(0), nullptr);
+    EXPECT_FALSE(item.hasHolds());
+    EXPECT_EQ(item.nextHold(), nullptr);
 }
 
 TEST(CatalogRemovalTest, RemovesItemFromPatronBorrowedAndHoldsLists) {
+    std::ostringstream quiet;
+    std::streambuf* oldCout = std::cout.rdbuf(quiet.rdbuf());
+
     Catalog catalog;
     Patron alice(1, "Alice", "alice@example.com", "pw1");
     Patron bob(2, "Bob", "bob@example.com", "pw2");
-    catalog.addPatron(&alice);
-    catalog.addPatron(&bob);
 
-    Item* mobyCopy = new StubItem("10001-1", "Moby Dick");
-    catalog.addItemToCatalog(mobyCopy, "10001-1");
+    Item* moby = new StubItem("10001-1", "Moby Dick");
+    catalog.addItemToCatalog(moby, "10001-1");
 
-    // Simulate Alice borrowing "10001-1" and Bob placing a hold on it
-    // (Adjust method names if Patron uses borrowBook/addHold/etc.)
-    alice.borrowBook(10001, mobyCopy);
-    mobyCopy->addHold(&bob, 5);
+    // Alice borrows the only copy; Bob joins the hold queue
+    catalog.checkout(&alice, 10001, 1);
+    catalog.checkout(&bob, 10001, 1);
+    ASSERT_TRUE(moby->checkHold(&bob));
 
-    catalog.removeItem(10001); 
+    // A checked-out copy can't be removed by the librarian
+    std::istringstream refused("10001-1\n");
+    std::streambuf* oldCin = std::cin.rdbuf(refused.rdbuf());
+    catalog.removeItem(1);
+    std::cin.rdbuf(oldCin);
+    EXPECT_TRUE(catalog.isValidItemId("10001-1"));
 
-    EXPECT_FALSE(catalog.isValidItemId("10001"));
-    EXPECT_EQ(catalog.getItem("10001"), nullptr); 
+    // Once returned, removing the last copy (and confirming) clears Bob's hold too
+    catalog.returnCopy(&alice, "10001-1", 2);
+    std::istringstream confirmed("10001-1\ny\n");
+    oldCin = std::cin.rdbuf(confirmed.rdbuf());
+    catalog.removeItem(2);
+    std::cin.rdbuf(oldCin);
+    std::cout.rdbuf(oldCout);
+
+    EXPECT_FALSE(catalog.isValidItemId("10001-1"));
+    EXPECT_EQ(catalog.getItem("10001-1"), nullptr);
+    EXPECT_FALSE(alice.hasBorrowed("10001-1"));
+    EXPECT_FALSE(bob.removeHold(10001));         // already gone from Bob's hold list
+}
+
+TEST_F(CatalogTestFixture, RejectsIdThatDoesNotMatchType) {
+    std::ostringstream errSink;
+    std::streambuf* oldErr = std::cerr.rdbuf(errSink.rdbuf());
+    Catalog catalog;
+    // a book row with an audiobook ID, and a PS5 game with a PS4 ID
+    EXPECT_EQ(catalog.addItemToCatalog(new Book("20001", "", "X", "", "", "", "", 0, 0), "20001"), "");
+    EXPECT_EQ(catalog.addItemToCatalog(new Game("32001", "G", "", "PS5", "", "", 0), "32001"), "");
+    std::cerr.rdbuf(oldErr);
+}
+
+TEST(CatalogClockTest, MissedPickupPassesToNextInLine) {
+    std::ostringstream quiet;
+    std::streambuf* oldCout = std::cout.rdbuf(quiet.rdbuf());
+
+    Catalog catalog;
+    Patron a(1, "A", "a@example.com", "pw"), b(2, "B", "b@example.com", "pw"), c(3, "C", "c@example.com", "pw");
+    Item* moby = new StubItem("10001-1", "Moby Dick");
+    catalog.addItemToCatalog(moby, "10001-1");
+
+    catalog.checkout(&a, 10001, 1);
+    catalog.checkout(&b, 10001, 1);              // waiting
+    catalog.checkout(&c, 10001, 1);              // waiting
+    catalog.returnCopy(&a, "10001-1", 2);        // b eligible until day 9
+
+    catalog.processExpiredHolds(9);
+    EXPECT_TRUE(moby->checkHold(&b));
+    catalog.processExpiredHolds(10);
+    std::cout.rdbuf(oldCout);
+
+    EXPECT_FALSE(moby->checkHold(&b));
+    EXPECT_TRUE(moby->isEligible(&c));
+    EXPECT_EQ(moby->pickupDeadlineFor(&c), 17);
+}
+
+TEST(ClockFeeTest, DueDaysAndFines) {
+    Clock clock;                                 // starts on day 1
+    EXPECT_EQ(clock.calculateDueDay(14), 15);
+    EXPECT_EQ(clock.calculateHoldPickupDueDate(7), 8);
+    clock.increment(19);                         // day 20
+    EXPECT_EQ(clock.daysOverdue(15), 5);
+    EXPECT_EQ(clock.daysOverdue(25), 0);
+    EXPECT_DOUBLE_EQ(clock.calculateFine(15, 0.25), 1.25);
 }

@@ -51,6 +51,36 @@ bool Item::checkHold(const Patron* p) const{
     return std::find(holdQueue.begin(), holdQueue.end(), p) != holdQueue.end();
 }
 
+Item::Item(const std::string& idText, std::string itemTitle) : title(std::move(itemTitle)) {
+    auto parsed = ids::parseAnyId(idText);
+    id = parsed ? parsed->base : 0;
+}
+
+bool Item::addCopyWithNumber(int copyNum) {
+    if (copyNum < 1 || findCopy(copyNum) != nullptr) return false;
+    Copy c;
+    c.copyNum = copyNum;
+    copies.push_back(c);
+    if (copyNum >= nextCopyNum) nextCopyNum = copyNum + 1;
+    return true;
+}
+
+void Item::clearHolds() {
+    holdQueue.clear();
+    pickupDeadlines.clear();
+}
+
+std::vector<Patron*> Item::expireHolds(int today) {
+    std::vector<Patron*> missed;
+    for (Patron* p : holdQueue) {
+        int deadline = pickupDeadlineFor(p);
+        if (deadline != 0 && today > deadline) missed.push_back(p);
+    }
+    for (Patron* p : missed) removeHold(p);
+    refreshEligibility(today);                   // the next people in line move up
+    return missed;
+}
+
 void Item::removeHold(Patron* p){
     holdQueue.erase(std::remove(holdQueue.begin(), holdQueue.end(), p), holdQueue.end());
     pickupDeadlines.erase(p);
@@ -175,7 +205,7 @@ int Item::estimateWait(int position, int today) const{
     int m = static_cast<int>(dues.size());
     int round = k/m;
     int which = k%m;
-    return std::max(0,dues[which] - today) + round * ids::LOAN_DAYS;
+    return (std::max)(0,dues[which] - today) + round * ids::LOAN_DAYS;
 }
 
 std::string Item::availabilityText(int today) const{

@@ -1,11 +1,62 @@
 #include "Catalog.h"
 #include <iostream>
+#include <fstream>
+#include <sstream>
 
 #include "Book.h"
 #include "Audiobook.h"
 #include "Game.h"
 #include "Patron.h"
 #include "IdUtils.h"
+
+namespace {
+
+// ---- CSV helpers (from the Updates branch) ----
+std::string trim(const std::string& s) {
+    size_t start = 0;
+    while (start < s.size() && ids::isSpaceChar(s[start])) {
+        ++start;
+    }
+    size_t end = s.size();
+    while (end > start && ids::isSpaceChar(s[end - 1])) {
+        --end;
+    }
+    return s.substr(start, end - start);
+}
+
+std::vector<std::string> splitCsvLine(const std::string& line) {
+    std::vector<std::string> fields;
+    std::stringstream ss(line);
+    std::string cell;
+    while (std::getline(ss, cell, ',')) {
+        if (!cell.empty() && cell.back() == '\r') {
+            cell.pop_back();
+        }
+        fields.push_back(trim(cell));
+    }
+    if (!line.empty() && line.back() == ',') {
+        fields.push_back("");
+    }
+    return fields;
+}
+
+int parseIntOrDefault(const std::string& value, int fallback = 0) {
+    if (value.empty()) {
+        return fallback;
+    }
+    try {
+        size_t idx = 0;
+        int parsed = std::stoi(value, &idx);
+        if (idx == 0) {
+            return fallback;
+        }
+        return parsed;
+    } catch (...) {
+        return fallback;
+    }
+}
+
+} // namespace
 
 /**
  * things to update: 
@@ -295,4 +346,160 @@ void Catalog::displayEverything(int today) {
     }
 
     std::cout << "========== CATALOG END ===========" << std::endl;
+}
+
+// ---------------- text IDs ("10001" or "10001-2") ----------------
+
+Item* Catalog::getItem(const std::string& id) {
+    auto parsed = ids::parseAnyId(id);
+    if (!parsed) return nullptr;
+    Item* item = getItem(parsed->base);
+    if (item == nullptr) return nullptr;
+    if (parsed->copy != 0 && item->findCopy(parsed->copy) == nullptr) return nullptr;
+    return item;
+}
+
+bool Catalog::isValidItemId(const std::string& id) {
+    return getItem(id) != nullptr;
+}
+
+std::string Catalog::addItemToCatalog(Item* item, const std::string& explicitId) {
+    if (item == nullptr) {
+        return "";
+    }
+    auto parsed = ids::parseAnyId(explicitId);
+    if (!parsed) {
+        std::cerr << "Bad item ID '" << explicitId << "'" << std::endl;
+        delete item;
+        return "";
+    }
+    if (item->idPrefix() != 0 && ids::prefixOf(parsed->base) != item->idPrefix()) {
+        std::cerr << "Item ID " << explicitId << " does not match the item type/platform" << std::endl;
+        delete item;
+        return "";
+    }
+
+    Item* title = getItem(parsed->base);
+    if (title == nullptr) {                      // first row for this title
+        item->setId(parsed->base);
+        items[parsed->base] = item;
+        title = item;
+    } else {                                     // another row for the same title: just a copy
+        delete item;
+    }
+
+    int copyNum = parsed->copy;
+    if (copyNum == 0) {
+        copyNum = title->addCopy();              // "10002" with no suffix -> next copy number
+    } else if (!title->addCopyWithNumber(copyNum)) {
+        std::cerr << "Copy " << ids::formatCopyId(parsed->base, copyNum) << " already exists" << std::endl;
+        return "";
+    }
+    return ids::formatCopyId(parsed->base, copyNum);
+}
+
+// ---------------- CSV loading (from the Updates branch) ----------------
+
+void Catalog::loadFromCsv(const std::string& filepath, const std::string& itemType) {
+    std::ifstream file(filepath);
+    if (!file.is_open()) {
+        std::cerr << "Failed to open CSV file: " << filepath << std::endl;
+        return;
+    }
+
+    std::string line;
+    bool isHeader = true;
+
+    while (std::getline(file, line)) {
+        std::string cleanedLine = trim(line);
+        if (cleanedLine.empty()) {
+            continue;
+        }
+        if (isHeader) {
+            isHeader = false;
+            continue;
+        }
+
+        std::vector<std::string> cols = splitCsvLine(cleanedLine);
+        if (cols.empty() || cols[0].empty()) {
+            continue;
+        }
+
+        const std::string& id = cols[0];
+        Item* item = nullptr;
+
+        if (itemType == "books" || itemType == "book") {
+            // Columns: ID,ISBN,title,author,format,genre,series,volume,pages
+            if (cols.size() < 9) {
+                std::cerr << "Skipping malformed book row: " << cleanedLine << std::endl;
+                continue;
+            }
+            item = new Book(
+                id,
+                cols[1],                       // ISBN
+                cols[2],                       // title
+                cols[3],                       // author
+                cols[4],                       // format
+                cols[5],                       // genre
+                cols[6],                       // series
+                parseIntOrDefault(cols[7], 0), // volume
+                parseIntOrDefault(cols[8], 0)  // pages
+            );
+        } else if (itemType == "audiobooks" || itemType == "audiobook") {
+            // Columns: ID,title,author,narrator,genres,series,volume,lengthMinutes
+            if (cols.size() < 8) {
+                std::cerr << "Skipping malformed audiobook row: " << cleanedLine << std::endl;
+                continue;
+            }
+            item = new Audiobook(
+                id,
+                cols[1],                       // title
+                cols[2],                       // author
+                cols[3],                       // narrator
+                cols[4],                       // genres
+                cols[5],                       // series
+                parseIntOrDefault(cols[6], 0), // volume
+                parseIntOrDefault(cols[7], 0)  // lengthMinutes
+            );
+        } else if (itemType == "games" || itemType == "game") {
+            // Columns: ID,title,developer,platform,rating,genre,releaseYear
+            if (cols.size() < 7) {
+                std::cerr << "Skipping malformed game row: " << cleanedLine << std::endl;
+                continue;
+            }
+            item = new Game(
+                id,
+                cols[1],                       // title
+                cols[2],                       // developer
+                cols[3],                       // platform
+                cols[4],                       // rating
+                cols[5],                       // genre
+                parseIntOrDefault(cols[6], 0)  // releaseYear
+            );
+        } else {
+            std::cerr << "Unknown itemType '" << itemType << "' for file " << filepath << std::endl;
+            return;
+        }
+
+        addItemToCatalog(item, id);              // rows with the same base ID become copies
+    }
+}
+
+void Catalog::loadAllCatalogCsvs(const std::string& baseDir) {
+    loadFromCsv(baseDir + "/Books.csv", "books");
+    loadFromCsv(baseDir + "/Audiobooks.csv", "audiobooks");
+    loadFromCsv(baseDir + "/Game.csv", "games");
+}
+
+// ---------------- missed pickups ----------------
+
+void Catalog::processExpiredHolds(int today) {
+    for (auto& pair : items) {
+        Item* item = pair.second;
+        for (Patron* p : item->expireHolds(today)) {
+            std::cout << "[Notice] " << p->getUserName() << " missed pickup for "
+                      << item->getTitle() << "; hold removed." << std::endl;
+            p->removeHold(pair.first);
+        }
+    }
 }

@@ -7,7 +7,7 @@ Clock::Clock() {
     counter = 1;
 }
 
-int Clock::getDay() {
+int Clock::getDay() const {
     return counter;
 }
 
@@ -15,7 +15,7 @@ void Clock::increment(int num) {
     counter += num;
 }
 
-bool Clock::isDay(int num) {
+bool Clock::isDay(int num) const {
     return counter == num;
 }
 
