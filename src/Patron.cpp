@@ -21,6 +21,10 @@ double Patron::payAccountDebt(double amount) {
     return amount;
 }
 
+void Patron::addLateFee(int daysLate) {
+    if (daysLate > 0) accountDebt += daysLate * LATE_FEE_PER_DAY;
+}
+
 std::vector<std::string> Patron::getBorrowedBooks() const {
     std::vector<std::string> books;
     for (const auto& pair : borrowedBooks) {

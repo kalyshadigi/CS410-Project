@@ -247,8 +247,18 @@ bool Catalog::returnCopy(Patron* patron, const std::string& copyIdText, int toda
     }
     patron->removeBorrowedItem(key);
     Item* item = getItem(parsed->base);
-    if(item != nullptr) item->returnCopy(parsed->copy, today);
-    std::cout<<"Success! returned " <<key<<"."<<std::endl;
+    int daysLate = 0;
+    if(item != nullptr){
+        Copy* copy = item->findCopy(parsed->copy);
+        if(copy != nullptr) daysLate = today - copy->dueDay;   // read before returnCopy resets dueDay
+        item->returnCopy(parsed->copy, today);
+    }
+     std::cout<<"Success! returned " <<key<<"."<<std::endl;
+    if(daysLate > 0){
+        patron->addLateFee(daysLate);
+        std::cout<<"Returned "<<daysLate<<" day(s) late. Late fee added: $"
+                 <<daysLate * Patron::LATE_FEE_PER_DAY<<std::endl;
+    }
     return true;
 }
 

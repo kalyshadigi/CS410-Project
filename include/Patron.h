@@ -14,9 +14,12 @@ private:
     static const int LOST_ITEM_FINE = 75;
 
 public:
+    static constexpr double LATE_FEE_PER_DAY = 1.00;   // flat fee per day late
+
     Patron(int personId, std::string personName, std::string personEmail, std::string personPassword);
     double getAccountDebt();
     double payAccountDebt(double amount);
+    void addLateFee(int daysLate);   // adds daysLate * LATE_FEE_PER_DAY to the balance
     std::vector<std::string> getBorrowedBooks() const;
     void borrowBook(const std::string& copyId, Item* book);
     void removeBorrowedItem(const std::string& copyId);
