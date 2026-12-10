@@ -15,8 +15,9 @@ int main(int argc, char* argv[]) {
     }
 
     Library* library = new Library();
-    
-    library->loadAccounts();                       // data/Accounts.csv, if it exists
+
+    library->loadAccounts();
+    library->loadCatalog();
 
     for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];

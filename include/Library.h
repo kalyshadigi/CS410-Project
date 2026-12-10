@@ -34,6 +34,8 @@ public:
     void importUsers(const std::string& filename);
     std::string accountsPath = "data/Accounts.csv";
 
+    void loadCatalog(const std::string& dir = "data/Items");
+
     Patron* getPatron(const std::string& email) const;
     bool patronExists(const std::string& email) const;
 

@@ -59,7 +59,7 @@ public:
 
     void loadFromCsv(const std::string& filepath, const std::string& itemType);
     void loadAllCatalogCsvs(const std::string& dataDir);
-    void saveAllCatalogCsvs(const std::string& dataDir) const;
+    bool saveAllCatalogCsvs(const std::string& dataDir) const;
 
 };
 

@@ -51,7 +51,7 @@ void Catalog::addPatron(Patron* patron) {
 std::vector<Item *> Catalog::searchForItem(std::string input) {
     std::vector<Item*> output;
     for (auto& pair : items){
-        if (pair.second->matchesSearch(input)) {
+        if (pair.first == input || pair.second->matchesSearch(input)) {
             output.push_back(pair.second);
         }
     }
@@ -125,9 +125,10 @@ void Catalog::addItem() {
 
     item->create_item();
     addItemToCatalog(item);
-    saveAllCatalogCsvs(dataDir);
+    bool saved = saveAllCatalogCsvs(dataDir);
 
     std::cout << "Success! Added " << item->display_short_name() << std::endl;
+    if (!saved) std::cout << "Warning: the change was not saved to disk." << std::endl;
 }
 
 void Catalog::removeItem(int id) {
@@ -149,9 +150,10 @@ void Catalog::removeItem(int id) {
     it->second->clearHolds();
     delete it->second;
     items.erase(it);
-    saveAllCatalogCsvs(dataDir);
+    bool saved = saveAllCatalogCsvs(dataDir);
 
     std::cout << "Success! Removed Item #" << itemId << std::endl;
+    if (!saved) std::cout << "Warning: the change was not saved to disk." << std::endl;
 }
 
 void Catalog::displayEverything() const {
@@ -247,10 +249,10 @@ void Catalog::loadAllCatalogCsvs(const std::string& baseDir) {
     catalogLoaded = true;
 }
 
-void Catalog::saveAllCatalogCsvs(const std::string& baseDir) const {
+bool Catalog::saveAllCatalogCsvs(const std::string& baseDir) const {
     if (!catalogLoaded) {
         std::cerr << "Catalog has not been loaded; skipping save to prevent overwriting." << std::endl;
-        return;
+        return false;
     }
     // unordered_map order is arbitrary; sort so the files don't reshuffle on every save
     std::vector<std::pair<std::string, Item*>> sorted(items.begin(), items.end());
@@ -280,5 +282,7 @@ void Catalog::saveAllCatalogCsvs(const std::string& baseDir) const {
                        "ID,title,developer,platform,rating,genre,releaseYear", games);
     } catch (const std::exception& e) {
         std::cerr << "Could not save catalog: " << e.what() << std::endl;
+        return false;
     }
+    return true;
 }

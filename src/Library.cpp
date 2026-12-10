@@ -112,6 +112,10 @@ void Library::importUsers(const std::string& filename) {
     saveUsers(accountsPath);
 }
 
+void Library::loadCatalog(const std::string& dir) {
+    catalog->loadAllCatalogCsvs(dir);
+}
+
 Patron* Library::getPatron(const std::string& email) const {
     auto it = users.find(email);
     if (it == users.end()) return nullptr;
