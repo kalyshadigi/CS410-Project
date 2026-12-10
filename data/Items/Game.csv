@@ -1,14 +1,15 @@
 ID,title,developer,platform,rating,genre,releaseYear
-36001,Hollow Knight,Team Cherry,Switch,E10+,Metroidvania;Action,2018
-32001,Hollow Knight,Team Cherry,PS4,E10+,Metroidvania;Action,2018
-33002,Grand Theft Auto VI,Rockstar Games,PS5,M,Sandbox;Action,2026
-36002,The Legend of Zelda: Tears of the Kingdom,Nintendo,Switch,E10+,Action-Adventure;Open World,2023
-33003,Elden Ring,FromSoftware,PS5,M,Action RPG;Open World,2022
-35001,Elden Ring,FromSoftware,Xbox Series X,M,Action RPG;Open World,2022
-31001,Baldur's Gate 3,Larian Studios,PC,M,RPG;Strategy,2023
-33004,Baldur's Gate 3,Larian Studios,PS5,M,RPG;Strategy,2023
-36003,Celeste,Maddy Makes Games,Switch,E10+,Platformer;Indie,2018
-31002,Hades,Supergiant Games,PC,T,Roguelike;Action,2020
-36004,Animal Crossing: New Horizons,Nintendo,Switch,E,Simulation;Social,2020
-33005,God of War Ragnarok,Santa Monica Studio,PS5,M,Action-Adventure,2022
-31003,Stardew Valley,ConcernedApe,PC,E10+,Simulation;RPG,2016
+31004-1,Baldur's Gate 3,Larian Studios,PC,M,RPG;Strategy,2023
+31008-1,Hades,Supergiant Games,PC,T,Roguelike;Action,2020
+31008-2,Hades,Supergiant Games,PC,T,Roguelike;Action,2020
+31010-1,Stardew Valley,ConcernedApe,PC,E10+,Simulation;RPG,2016
+32001-1,Hollow Knight,Team Cherry,PS4,E10+,Metroidvania;Action,2018
+33002-1,Grand Theft Auto VI,Rockstar Games,PS5,M,Sandbox;Action,2026
+33003-1,Elden Ring,FromSoftware,PS5,M,Action RPG;Open World,2022
+33004-1,Baldur's Gate 3,Larian Studios,PS5,M,RPG;Strategy,2023
+33005-1,God of War Ragnarok,Santa Monica Studio,PS5,M,Action-Adventure,2022
+35003-1,Elden Ring,FromSoftware,Xbox Series X,M,Action RPG;Open World,2022
+36001-1,Hollow Knight,Team Cherry,Switch,E10+,Metroidvania;Action,2018
+36006-1,The Legend of Zelda: Tears of the Kingdom,Nintendo,Switch,E10+,Action-Adventure;Open World,2023
+36007-1,Celeste,Maddy Makes Games,Switch,E10+,Platformer;Indie,2018
+36009-1,Animal Crossing: New Horizons,Nintendo,Switch,E,Simulation;Social,2020

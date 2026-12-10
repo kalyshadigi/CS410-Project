@@ -30,26 +30,12 @@ void Librarian::checkoutBook(Library* lib) {
         return;
     }
     
-
-    if (!lib->catalog->isValidItemId(std::to_string(id))) {
+    if(!lib->catalog->isValidItemId(id)){
         std::cout << "Item ID not found." << std::endl;
         return;
     }
 
-    Item* item = lib->catalog->getItem(std::to_string(id));
-    
-    if (!item->hasHolds() || item->isNextHold(pat)) {
-        pat->borrowBook(id, item);
-        item->addHold(pat);
-        std::cout << "Success! This item has been checked out." << std::endl;
-    } else if (item->checkHold(pat)){
-        std::cout << "This item is already on hold for patron." << std::endl;
-    } else {
-        std::cout << "This item is currently unavailable to check out." << std::endl;
-        item->addHold(pat);
-        pat->addHold(id, item);
-        std::cout << "You have been added to the end of the hold queue." << std::endl;
-    }
+    lib->catalog->checkout(pat, id, lib->clock->getDay());
 }
 
 
@@ -72,20 +58,17 @@ void Librarian::displayActions(Library* lib) {
         std::cout << std::endl;
 
         if (response == "1"){ //search catalog
-            lib->catalog->search();
+            lib->catalog->search(nullptr, lib->clock->getDay());
 
         } else if (response == "2"){ //checkout item
             checkoutBook(lib);
             
         } else if (response == "3"){ //add to catalog
-            lib->catalog->addItem();
+            lib->catalog->addItem(lib->clock->getDay());
         
-        } else if (response == "4") { // remove from catalog
-            int removeId = 0;
-            std::cout << "Enter item ID to remove: ";
-            std::cin >> removeId;
-            std::cin.ignore();
-            lib->catalog->removeItem(removeId);
+        }else if (response == "4"){ //remove from catalog
+            lib->catalog->removeItem(lib->clock->getDay());
+
         }else if (response == "5"){ //sign out
             inLoop = false;
         }

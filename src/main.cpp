@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <limits>
 #include <Library.h>
 
 using namespace std;
@@ -48,7 +49,15 @@ int main(int argc, char* argv[]) {
         cout << "5) EXIT" << endl;
         cout << "==================================" << endl;
         cout << "Enter an integer: ";
-        getline(cin >> std::ws, choice);
+        if (!getline(cin >> std::ws, choice)) {
+            if (cin.eof()) {             // input closed (Ctrl+Z / Ctrl+D, or no console attached)
+                cout << "\nNo more input. Exiting." << endl;
+                break;
+            }
+            cin.clear();                 // a bad number earlier left cin in a failed state
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            continue;
+        }
         cout << endl;
 
         if (choice == "1"){
@@ -61,6 +70,8 @@ int main(int argc, char* argv[]) {
             library->incrementClock();
         } else if (choice == "5"){
             state = EXIT;
+        } else {
+            cout << "Invalid choice. Enter a number from 1 to 5." << endl;
         } 
         
         
