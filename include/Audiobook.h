@@ -4,9 +4,10 @@
 #include "Item.h"
 
 class Audiobook : public Item {
+    friend class Catalog;
 private:
-    std::string author;
-    std::string narrator;
+    std::string author, narrator, series;
+    int volume = 0;
     int duration = 0;
 
 

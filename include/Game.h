@@ -4,8 +4,10 @@
 #include "Item.h"
 
 class Game : public Item {
+    friend class Catalog;
 private:
-    std::string rating;
+    std::string rating, developer, platform;
+    int releaseYear = 0;
 
 public:
     void create_item() override;

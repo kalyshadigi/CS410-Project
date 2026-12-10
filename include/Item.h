@@ -9,7 +9,7 @@ class Patron;
 class Item {
     friend class Catalog;
 protected:
-    std::string title;
+    std::string title, genre;
     struct HoldEntry{
         Patron* patron = nullptr;
         int pickupDueDate = -1;

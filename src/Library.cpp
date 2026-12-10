@@ -15,11 +15,11 @@ Library::Library(){
     clock = new Clock();
 }
 
-void Library::preloadUsers(const std::string& filename) {
+bool Library::preloadUsers(const std::string& filename) {
     csv::Rows rows;
     if (!csv::readFile(filename, rows)) {
         std::cout << "Could not open " << filename << std::endl;
-        return;
+        return false;
     }
 
     bool needsResave = false;
@@ -72,6 +72,7 @@ void Library::preloadUsers(const std::string& filename) {
     }
 
     // if (needsResave) saveUsers(filename);
+    return needsResave;
 }
 
 Patron* Library::getPatron(const std::string& email) const {

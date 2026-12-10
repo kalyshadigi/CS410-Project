@@ -13,6 +13,7 @@ private:
     std::unordered_map<std::string, Item*> items;
     std::vector<Patron*> patrons;
     int nextIndex = 1;
+    std::string dataDir = "data/Items";
 
     /**
      * @returns a list of possible Items that match search term
@@ -55,8 +56,9 @@ public:
     void addItemToCatalog(Item* item, const std::string& explicitId = "");
     void displayEverything() const;
 
-    void loadFromCsv(const std::string& filepatj, const std::string& itemType);
-    void loadAllCatalogCsvs(const std::string& baseDir = "Items");
+    void loadFromCsv(const std::string& filepath, const std::string& itemType);
+    void loadAllCatalogCsvs(const std::string& dataDir);
+    void saveAllCatalogCsvs(const std::string& dataDir) const;
 
 };
 

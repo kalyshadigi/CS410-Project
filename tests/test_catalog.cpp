@@ -60,7 +60,7 @@ protected:
 
         writeTempFile(
             audiobooksCsvPath,
-            "ID,title,author,narrator,genres,series,volume,lengthMinutes\n"
+            "ID,title,author,narrator,genre,series,volume,lengthMinutes\n"
             "20001,Old Man's War,John Scalzi,William Dufris,Sci-Fi;Adventure;Space Opera,Old Man's War,1,595\n"
         );
 

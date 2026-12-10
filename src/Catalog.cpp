@@ -4,11 +4,13 @@
 #include <sstream>
 #include <algorithm>
 #include <cctype>
+#include <filesystem>
 
 #include "Book.h"
 #include "Audiobook.h"
 #include "Game.h"
 #include "Patron.h"
+#include "csv.h"
 
 /**
  * things to update: 
@@ -19,33 +21,6 @@
  * - make sure no patron has item before its removed(/alter their account to reflect change)
  */
 
-std::string trim(const std::string& s) {
-    size_t start = 0;
-    while (start < s.size() && std::isspace(static_cast<unsigned char>(s[start]))) {
-        ++start;
-    }
-    size_t end = s.size();
-    while (end > start && std::isspace(static_cast<unsigned char>(s[end - 1]))) {
-        --end;
-    }
-    return s.substr(start, end - start);
-}
-
-std::vector<std::string> splitCsvLine(const std::string& line) {
-    std::vector<std::string> fields;
-    std::stringstream ss(line);
-    std::string cell;
-    while (std::getline(ss, cell, ',')) {
-        if (!cell.empty() && cell.back() == '\r') {
-            cell.pop_back();
-        }
-        fields.push_back(trim(cell));
-    }
-    if (!line.empty() && line.back() == ',') {
-        fields.push_back("");
-    }
-    return fields;
-}
 
 int parseIntOrDefault(const std::string& value, int fallback = 0) {
     if (value.empty()) {
@@ -150,6 +125,7 @@ void Catalog::addItem() {
 
     item->create_item();
     addItemToCatalog(item);
+    saveAllCatalogCsvs(dataDir);
 
     std::cout << "Success! Added " << item->display_short_name() << std::endl;
 }
@@ -173,6 +149,7 @@ void Catalog::removeItem(int id) {
     it->second->clearHolds();
     delete it->second;
     items.erase(it);
+    saveAllCatalogCsvs(dataDir);
 
     std::cout << "Success! Removed Item #" << itemId << std::endl;
 }
@@ -211,68 +188,92 @@ void Catalog::addItemToCatalog(Item* item, const std::string& explicitId) {
 }
 
 void Catalog::loadFromCsv(const std::string& filepath, const std::string& itemType) {
-    std::ifstream file(filepath);
-    if (!file.is_open()) {
+    const bool isBook  = (itemType == "books"      || itemType == "book");
+    const bool isAudio = (itemType == "audiobooks" || itemType == "audiobook");
+    const bool isGame  = (itemType == "games"      || itemType == "game");
+    if (!isBook && !isAudio && !isGame) {
+        std::cerr << "Unknown itemType '" << itemType << "' for file " << filepath << std::endl;
+        return;
+    }
+
+    csv::Rows rows;
+    if (!csv::readFile(filepath, rows)) {            // header already skipped
         std::cerr << "Failed to open CSV file: " << filepath << std::endl;
         return;
     }
 
-    std::string line;
-    bool isHeader = true;
+    for (size_t i = 0; i < rows.size(); ++i) {
+        const csv::Row& c = rows[i];
+        const size_t line = i + 2;                   // header + 1-based
+        if (c.empty() || c[0].empty()) continue;
 
-    while (std::getline(file, line)) {
-        std::string cleanedLine = trim(line);
-        if (cleanedLine.empty()) {
-            continue;
-        }
-        if (isHeader) {
-            isHeader = false;
-            continue;
-        }
-
-        std::vector<std::string> cols = splitCsvLine(cleanedLine);
-        if (cols.empty() || cols[0].empty()) {
-            continue;
-        }
-
-        const std::string& id = cols[0];
         Item* item = nullptr;
-
-        if (itemType == "books" || itemType == "book") {
-            if (cols.size() < 9) {
-                std::cerr << "Skipping malformed book row: " << cleanedLine << std::endl;
-                continue;
-            }
+        if (isBook) {
+            // ID,ISBN,title,author,format,genre,series,volume,pages
+            if (c.size() < 9) { std::cerr << "Skipping malformed book row " << line << std::endl; continue; }
             Book* b = new Book();
-            b->title = cols[2];
+            b->isbn = c[1];  b->title = c[2];  b->author = c[3];
+            b->format = c[4]; b->genre = c[5]; b->series = c[6];
+            b->volume = parseIntOrDefault(c[7]);
+            b->pages  = parseIntOrDefault(c[8]);
             item = b;
-        } else if (itemType == "audiobooks" || itemType == "audiobook") {
-            if (cols.size() < 8) {
-                std::cerr << "Skipping malformed audiobook row: " << cleanedLine << std::endl;
-                continue;
-            }
+        } else if (isAudio) {
+            // ID,title,author,narrator,,series,volume,lengthMinutes
+            if (c.size() < 8) { std::cerr << "Skipping malformed audiobook row " << line << std::endl; continue; }
             Audiobook* a = new Audiobook();
-            a->title = cols[1];
+            a->title = c[1];  a->author = c[2];  a->narrator = c[3];
+            a->genre = c[4]; a->series = c[5];
+            a->volume   = parseIntOrDefault(c[6]);
+            a->duration = parseIntOrDefault(c[7]);
             item = a;
-        } else if (itemType == "games" || itemType == "game") {
-            if (cols.size() < 7) {
-                std::cerr << "Skipping malformed game row: " << cleanedLine << std::endl;
-                continue;
-            }
-            Game* g = new Game();
-            g->title = cols[1];
-            item = g;
         } else {
-            std::cerr << "Unknown itemType '" << itemType << "' for file " << filepath << std::endl;
-            return;
+            // ID,title,developer,platform,rating,genre,releaseYear
+            if (c.size() < 7) { std::cerr << "Skipping malformed game row " << line << std::endl; continue; }
+            Game* g = new Game();
+            g->title = c[1];     g->developer = c[2]; g->platform = c[3];
+            g->rating = c[4];    g->genre = c[5];
+            g->releaseYear = parseIntOrDefault(c[6]);
+            item = g;
         }
-
-        addItemToCatalog(item, id);
+        addItemToCatalog(item, c[0]);
     }
 }
 
 void Catalog::loadAllCatalogCsvs(const std::string& baseDir) {
+    dataDir = baseDir;                               // remember where to save back to
     loadFromCsv(baseDir + "/Books.csv", "books");
     loadFromCsv(baseDir + "/Audiobooks.csv", "audiobooks");
     loadFromCsv(baseDir + "/Game.csv", "games");
+}
+
+void Catalog::saveAllCatalogCsvs(const std::string& baseDir) const {
+    // unordered_map order is arbitrary; sort so the files don't reshuffle on every save
+    std::vector<std::pair<std::string, Item*>> sorted(items.begin(), items.end());
+    std::sort(sorted.begin(), sorted.end(),
+              [](const auto& a, const auto& b) { return a.first < b.first; });
+
+    csv::Rows books, audiobooks, games;
+    for (const auto& [id, item] : sorted) {
+        if (auto* b = dynamic_cast<const Book*>(item)) {
+            books.push_back({id, b->isbn, b->title, b->author, b->format, b->genre,
+                             b->series, std::to_string(b->volume), std::to_string(b->pages)});
+        } else if (auto* a = dynamic_cast<const Audiobook*>(item)) {
+            audiobooks.push_back({id, a->title, a->author, a->narrator, a->genre,
+                                  a->series, std::to_string(a->volume), std::to_string(a->duration)});
+        } else if (auto* g = dynamic_cast<const Game*>(item)) {
+            games.push_back({id, g->title, g->developer, g->platform, g->rating,
+                             g->genre, std::to_string(g->releaseYear)});
+        }
+    }
+
+    try {
+        csv::writeFile(baseDir + "/Books.csv",
+                       "ID,ISBN,title,author,format,genre,series,volume,pages", books);
+        csv::writeFile(baseDir + "/Audiobooks.csv",
+                       "ID,title,author,narrator,genre,series,volume,lengthMinutes", audiobooks);
+        csv::writeFile(baseDir + "/Game.csv",
+                       "ID,title,developer,platform,rating,genre,releaseYear", games);
+    } catch (const std::exception& e) {
+        std::cerr << "Could not save catalog: " << e.what() << std::endl;
+    }
 }
