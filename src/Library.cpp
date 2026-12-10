@@ -97,6 +97,10 @@ void Library::createAccount(bool isLibrarian){
         return;
     }
 
+    std::cout << "Enter name: ";
+    std::getline(std::cin, name);
+    std::cout << std::endl;
+
    std::string password = readPassword("Enter password: ");
     if (password.size() < 8) {
         std::cout << "Password must be at least 8 characters." << std::endl;
@@ -109,9 +113,7 @@ void Library::createAccount(bool isLibrarian){
     }
     std::cout << std::endl;
 
-    std::cout << "Enter name: ";
-    std::getline(std::cin, name);
-    std::cout << std::endl;
+    
 
     std::string hash = hashPassword(password);
     sodium_memzero(&password[0], password.size()); // clears password from memory for security
@@ -134,10 +136,6 @@ void Library::signin(){
     std::cout << "Enter email: ";
     std::getline(std::cin, email);
     std::cout << std::endl;
-    if (!users.count(email)) {
-        std::cout << "This email is not associated with an account." << std::endl;
-        return;
-    }
 
     std::string password = readPassword("Enter password: ");
     
