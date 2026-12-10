@@ -16,23 +16,23 @@ Before building the project install:
 - A C++ 17-compatible compiler
 - vckpg and libsodium (shown below)
 
-### 1. Install vcpkg **if you don't have it already** 
+### 1. Install vcpkg and libsodium **if you don't have it already** 
 (Windows):
 In powershell, run these commands:
 ```powershell
 cd C:\
 git clone https://github.com/microsoft/vcpkg.git
 cd vcpkg
-.\bootstrap-vcpkg.bat
+.\bootstrap-vcpkg.bat -disableMetrics
+.\vcpkg integrate install
+.\vcpkg install libsodium:x64-windows
 ```
 
 ### 2. Configure the project:
 
 Windows:
 ```powershell
-cmake -S . -B build `
-      -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake `
-      -DVCPKG_TARGET_TRIPLET=x64-windows-static
+cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake
 ```
 Linux:
 ```bash
@@ -50,9 +50,9 @@ cmake -S . -B build \
 
 CMake will automatically download and install the dependencies specified in vcpkg.json
 
-### 3. Build (Configuration for Testing):
+### 3. Build:
 ```bash
-     cmake --build build  --config Debug
+     cmake --build build 
 ```
 
 ### Run tests:
@@ -102,10 +102,19 @@ Valid roles are:
 
 ## **How to View Milestone 3**
 
-Milestone 3 is a working vertical slice of our project. We chose to implement the account creation/sign-in for our library system.
+Milestone 3 is a working vertical slice of our project. We chose to implement the account creation/signin for our library system.
 
 Revert to Commit: 5eac56a
 
-In this commit, we set up a menu system for our app and account creation, which is pretty straight forward. You can create either a librarian or a patron account, which will automatically sign you in upon creation. Then, you can see your account dashboard and the choices of actions we will implement in the future. For example, a librarian account will show "2) Add to Catalog", which will enable the librarian to add an item into the catalog. In the same session, you can sign out of your account and sign back in. The system will notify you if your email is already in use, or if your password is incorrect.
+In this commit, we set up a menu system for our app and account creation, which is pretty straightforwards. You can create either a librarian or a patron account, which will automatically sign you in upon creation. Then, you can see your account dashboard and the choices of actions we will implement in the future. For example, a librarian account will show "2) Add to Catalog", which will enable the librarian to add an item into the catalog. In the same session, you can sign out of your account and sign back in. The system will notify you if your email is already in use, or if your password is incorrect. Accounts are not yet saved inbetween application runs.
 
-To run follow the compilation instructions above.
+build:
+```bash
+cmake -S . -B build
+cmake --build build
+```
+
+run:
+```bash
+./build/Debug/app
+```
