@@ -28,10 +28,16 @@ public:
      * format: id,name,email,password,role
      * (currently not accepting commas in any field)
      */
-    void preloadUsers(const std::string& filename);
+    bool preloadUsers(const std::string& filename);   // now returns true if any password was migrated
+    void saveUsers(const std::string& filename) const;
+    void loadAccounts(const std::string& accountsFile = "data/Accounts.csv");
+    void importUsers(const std::string& filename);
+    std::string accountsPath = "data/Accounts.csv";
 
-    bool patronExists(std::string email);
-    Patron* getPatron(std::string email);
+    void loadCatalog(const std::string& dir = "data/Items");
+
+    Patron* getPatron(const std::string& email) const;
+    bool patronExists(const std::string& email) const;
 
     /**
      * Blocking function that allows user to create and

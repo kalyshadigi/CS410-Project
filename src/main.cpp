@@ -9,8 +9,15 @@ enum State {
 };
 
 int main(int argc, char* argv[]) {
+    if (sodium_init() < 0) {
+        std::cerr << "Failed to initialize libsodium" << std::endl;
+        return 1;
+    }
 
     Library* library = new Library();
+
+    library->loadAccounts();
+    library->loadCatalog();
 
     for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
@@ -18,14 +25,12 @@ int main(int argc, char* argv[]) {
         if (arg == "-u") {
             std::string filename = "data/users_demo.csv";
 
-            // If the next argument exists and isn't another flag,
-            // use it as the filename.
             if (i + 1 < argc && argv[i + 1][0] != '-') {
                 filename = argv[++i];
             }
 
-            std::cout << "Preloading users from " << filename << '\n';
-            library->preloadUsers(filename);
+            std::cout << "Importing users from " << filename << '\n';
+            library->importUsers(filename);        // was: preloadUsers(filename)
         }
     }
 
