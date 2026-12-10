@@ -244,9 +244,14 @@ void Catalog::loadAllCatalogCsvs(const std::string& baseDir) {
     loadFromCsv(baseDir + "/Books.csv", "books");
     loadFromCsv(baseDir + "/Audiobooks.csv", "audiobooks");
     loadFromCsv(baseDir + "/Game.csv", "games");
+    catalogLoaded = true;
 }
 
 void Catalog::saveAllCatalogCsvs(const std::string& baseDir) const {
+    if (!catalogLoaded) {
+        std::cerr << "Catalog has not been loaded; skipping save to prevent overwriting." << std::endl;
+        return;
+    }
     // unordered_map order is arbitrary; sort so the files don't reshuffle on every save
     std::vector<std::pair<std::string, Item*>> sorted(items.begin(), items.end());
     std::sort(sorted.begin(), sorted.end(),

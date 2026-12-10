@@ -14,6 +14,7 @@ private:
     std::vector<Patron*> patrons;
     int nextIndex = 1;
     std::string dataDir = "data/Items";
+    bool catalogLoaded = false; // Flag to indicate if the catalog has been loaded from CSV files
 
     /**
      * @returns a list of possible Items that match search term
