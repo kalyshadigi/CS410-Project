@@ -65,6 +65,15 @@ CMake will automatically download and install the dependencies specified in vcpk
     ./build/Debug/app
 ```
 
+### 5. To run the GUI
+Windows:
+```powershell
+cmake -S gui -B gui/build -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake
+  -DVCPKG_TARGET_TRIPLET=x64-windows-static
+  cmake --build gui/build --config Release
+  .\gui\build\Release\library_gui.exe -u
+```
+
 ## Loading Users from a CSV File
 
 Users can be preloaded from a CSV file using the `-u` flag.
