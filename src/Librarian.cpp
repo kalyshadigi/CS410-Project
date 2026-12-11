@@ -17,6 +17,11 @@ void Librarian::checkoutBook(Library* lib) {
     }
     Patron* pat = lib->getPatron(response);
 
+    if(pat->getAccountDebt() >= FINE_THRESHOLD){
+        std::cout << "Checkout Invalid: Patron has excessive fees." << std::endl;
+        return;
+    }
+
     std::cout << "Enter Item ID: ";
     getline(std::cin >> std::ws, response);
     std::cout << std::endl;

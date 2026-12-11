@@ -6,6 +6,7 @@
 class Librarian : public Person {
 public:
     Librarian(int personId, std::string personName, std::string personEmail, std::string personPassword);
+    static const int FINE_THRESHOLD = 100; // patron with fines at this int and higher can't checkout
     
     /**
      * Blocking function that displays UI and implements logic

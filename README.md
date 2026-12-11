@@ -36,17 +36,12 @@ cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.c
 ```
 Linux:
 ```bash
-cmake -S . -B build \
-    -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake \
-    -DVCPKG_TARGET_TRIPLET=x64-linux
+cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake 
 ```
 macOS (Apple Silicon):
 ```bash
-cmake -S . -B build \
-    -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake \
-    -DVCPKG_TARGET_TRIPLET=arm64-osx
+cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake 
 ```
-*Note if you are on an intel mac replace arm64 with x64*
 
 CMake will automatically download and install the dependencies specified in vcpkg.json
 
@@ -55,19 +50,47 @@ CMake will automatically download and install the dependencies specified in vcpk
      cmake --build build 
 ```
 
-### Run tests:
-```bash
-     ctest --test-dir build -C Debug --output-on-failure
-```
-
 ### 4. Run the application
 ```bash
     ./build/Debug/app
 ```
 
+### Optional Demo
+
+   > 1. use demo mode (`-u` flag to preload users)
+   > 2. create librarian account [admin, Wren, “password”] **\<invisible typing\>**
+   > 3. search for pre-loaded book (moby dick) & remember id 10001 **\<case insensitivity for searches\>**
+   > 4. checkout for patron: [henry@lib.com, 10001 (Moby Dick)]
+   > 5. create book: [Toby Rick] → remember id (10013?)
+   > 6. checkout for patron: [emma@lib.com, (10013?)] → success!
+   > 7. checkout for patron: [henry@lib.com, (10013?)] → unavailable, goes to holds automatically!
+   > 8. sign out & sign in [henry@lib.com, henry]
+   > 9. show borrowed books [should say Moby Dick]
+   > 10. show books on hold [should say Toby Rick]
+   > 11. sign out & sign in [emma@lib.com, emma]
+   > 12. return item: [10013-1]
+   > 13. sign out & sign in as librarian [alice@lib.com, alice]
+   > 14. checkout for patron: [frank@lib.com, (10013?)]  → on hold for henry, so shouldn’t work
+   > 15. checkout for patron [henry@lib.com , 10013] → successful!
+   > 16. add copy of [10013]
+   > 17. checkout for frank should now work
+   > 18. exit system & reload
+   > 19. sign in as [admin, password] & search for “oby’ → show both Moby Dick & Toby Rick
+   > 20. if time: increment day, return book, show fines
+   > 21. if time: report item as lost, show +75 in fines, show how item is removed from all holds, unless more copies exist.
+
+
+### 5. Run tests:
+```bash
+ctest --test-dir build -C Debug --output-on-failure
+```
+
+### 6. Run GUI:
+Switch to GUI branch for more information.
+
 ## Loading Users from a CSV File
 
-Users can be preloaded from a CSV file using the `-u` flag.
+Users can be preloaded from a CSV file using the `-u` flag. Since account information is preserved across sessions, this flag only has to be run once to load the sample users in. 
 
 Use the default demo file:
 
